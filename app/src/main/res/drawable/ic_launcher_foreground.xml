@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="45">
+        <!-- Mitad izquierda de la cápsula -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M54,43 L40,43 A11,11 0 0,0 40,65 L54,65 Z" />
+        <!-- Mitad derecha de la cápsula -->
+        <path
+            android:fillColor="#7FE0C8"
+            android:pathData="M54,43 L68,43 A11,11 0 0,1 68,65 L54,65 Z" />
+        <!-- Brillo -->
+        <path
+            android:fillColor="#33FFFFFF"
+            android:pathData="M41,47 L52,47 L52,50 L41,50 A1.5,1.5 0 0,1 41,47 Z" />
+    </group>
+    <!-- Insignia de toma confirmada -->
+    <path
+        android:fillColor="#FFC857"
+        android:pathData="M70,30 A8,8 0 1,1 69.99,30 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#0B6E5F"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M66.4,38.2 L69,40.8 L73.8,35.6" />
+</vector>
