@@ -10,7 +10,7 @@ Gradle necesita JDK 21: `export JAVA_HOME="/c/Program Files/Android/Android Stud
 - APK debug: `./gradlew assembleDebug` → `%LOCALAPPDATA%\dosana-build\app\outputs\apk\debug\` (carpeta definida por `dosana.buildRoot` en `local.properties`; sin esa clave, `app/build`)
 - Instalar: `./gradlew installDebug`
 - Google Play: `./gradlew bundleRelease` → `...\dosana-build\app\outputs\bundle\release\app-release.aab`. Firma con la llave de subida definida en `keystore.properties` (raíz, ignorado) o `%USERPROFILE%\.dosana\keystore.properties`; sin ella el release sale sin firmar. R8 y `shrinkResources` activos: subir también `mapping.txt`.
-- APK para pasar a otras personas (fuera de Google Play): `./gradlew assembleShare` → `...\dosana-buildpp\outputspk\sharepp-share.apk`. Igual al release, firmado con la misma llave y con Pro desbloqueado (`BuildConfig.UNLOCK_PRO`). Para actualizar sin perder datos, subir `versionCode` y firmar siempre con la misma llave.
+- APK para pasar a otras personas (fuera de Google Play): `./gradlew assembleShare` → `...\dosana-build\app\outputs\apk\share\app-share.apk`. Igual al release, firmado con la misma llave y con Pro desbloqueado (`BuildConfig.UNLOCK_PRO`). Para actualizar sin perder datos, subir `versionCode` y firmar siempre con la misma llave.
 - CI: `.github/workflows/ci.yml` (pruebas, lint y release sin firmar).
 
 ## Reglas del proyecto
