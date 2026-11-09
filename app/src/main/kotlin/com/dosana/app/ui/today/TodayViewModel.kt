@@ -53,6 +53,8 @@ data class TodayUiState(
     val hasMedications: Boolean = false,
     val asNeeded: List<AsNeededItem> = emptyList(),
     val week: List<DaySummary> = emptyList(),
+    /** Días seguidos con todas las tomas (solo se calcula para hoy). */
+    val streak: Int = 0,
 ) {
     val isToday: Boolean get() = date == today
     val isPast: Boolean get() = date.isBefore(today)
@@ -91,7 +93,7 @@ class TodayViewModel(private val container: AppContainer) : ViewModel() {
 
     private val logs =
         window.flatMapLatest { (today, date, stripStart) ->
-            val from = minOf(date, stripStart, today.minusDays(StockCalculator.AS_NEEDED_WINDOW_DAYS)).minusDays(1)
+            val from = minOf(date, stripStart, today.minusDays(maxOf(StockCalculator.AS_NEEDED_WINDOW_DAYS, Adherence.STREAK_WINDOW_DAYS))).minusDays(1)
             treatment.observeLogs(from, maxOf(date, today))
         }
 
@@ -121,6 +123,7 @@ class TodayViewModel(private val container: AppContainer) : ViewModel() {
                     (0..6L).map { stripStart.plusDays(it) }.map { day ->
                         DaySummary(day, Adherence.forRange(scheduled, logs, day, day, current, container.clock().zone))
                     },
+                streak = if (date == today) Adherence.streak(scheduled, logs, today, current, container.clock().zone) else 0,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TodayUiState())
 

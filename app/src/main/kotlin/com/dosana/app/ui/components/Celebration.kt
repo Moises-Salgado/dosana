@@ -33,6 +33,8 @@ private class Confetti(
  */
 @Composable
 fun ConfettiBurst(trigger: Int, modifier: Modifier = Modifier) {
+    // Con "Quitar animaciones" no hay papel picado (la tarjeta igual muestra el mensaje de logro).
+    if (AppTheme.reduceMotion) return
     val progress = remember { Animatable(1f) }
     val pieces =
         remember(trigger) {

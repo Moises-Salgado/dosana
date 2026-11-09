@@ -23,8 +23,10 @@ android {
         applicationId = "com.dosana.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "2.0.0"
+        versionCode = 3
+        versionName = "2.1.0"
+        // Solo la variante "share" (APK para pasar a otras personas fuera de Google Play) lo activa.
+        buildConfigField("boolean", "UNLOCK_PRO", "false")
     }
 
     signingConfigs {
@@ -44,6 +46,13 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfigs.findByName("upload")?.let { signingConfig = it }
+        }
+        // APK para compartir a mano (sin Google Play no se puede comprar Pro): igual al release,
+        // firmado con la misma llave y con Pro desbloqueado. ./gradlew assembleShare
+        create("share") {
+            initWith(getByName("release"))
+            matchingFallbacks += listOf("release")
+            buildConfigField("boolean", "UNLOCK_PRO", "true")
         }
     }
 
@@ -69,6 +78,7 @@ ksp {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

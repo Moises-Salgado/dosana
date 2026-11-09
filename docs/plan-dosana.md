@@ -40,3 +40,19 @@ Origen: crítica completa del 2026-11-09; el usuario pidió implementarla entera
 | 14 | Release: R8, firma, AAB, CI en GitHub Actions | hecho; release probado en emulador. Pendiente: pruebas instrumentadas de migración |
 | 15 | Ficha de Play: textos ES/EN/PT, política de privacidad, respuestas de formularios | hecho (`docs/play-store/`); falta publicar la política en una URL pública |
 | 16 | Verificación en emulador (HONOR, extremo, tablet, inglés) e instalación en el teléfono con migración de datos | hecho: emulador (migración v3→v4 verificada) y HONOR del usuario con sus datos migrados (2026-11-09) |
+
+## Paquete visual 1 (2026-11-09)
+
+Origen: crítica de animaciones, colores y facilidad de uso. Hecho y probado en el emulador (HONOR, extremo, tablet en inglés, sin animaciones) y en el HONOR del usuario:
+
+- Tarjeta de adherencia: aurora animada, ola con la parte del día tomada, color de estado de ámbar a verde (HCT, contraste fijo), racha (`Adherence.streak`, compartida con Historial), cuenta regresiva y botón "Tomar"/"Tomar todas" para tomas atrasadas o que vencen en 90 min; brillo y papel picado al completar el día. "2 por tomar hoy" en vez de "— sin tomas". En oscuro usa tonos `Container`.
+- Tomas: el botón se encoge a un círculo verde con ✓ que se dibuja; deslizar a la derecha toma y a la izquierda omite (vibración al cruzar el umbral).
+- Avisos de Hoy en una franja compacta que se despliega (`NoticeStrip`); el de notificaciones apagadas abre desplegado.
+- Figtree para títulos y cifras; cifras de ancho fijo en el porcentaje.
+- Gráficos de Salud: tocar o arrastrar muestra fecha y valor con vibración suave.
+- Barra inferior y riel con íconos que rebotan; pantalla de inicio (core-splashscreen) con logo animado en Android 12+ y que espera a que carguen los datos.
+- "Quitar animaciones" de Android apaga el movimiento decorativo (`LocalReduceMotion`).
+- Arreglos de paso: el aviso "Deshacer" se cierra a los 10 s; la tendencia del Diario ya no parte la palabra con letra grande; anillos de la semana que se llenan en cascada.
+
+Paquete 2 propuesto (pendiente): modo simple con letra grande para adultos mayores, editor por pasos con plantillas, logros de racha, resumen semanal, widget con anillo y varios tamaños, notificación con ícono y color de la pastilla, estados vacíos ilustrados, leyenda de los anillos.
+

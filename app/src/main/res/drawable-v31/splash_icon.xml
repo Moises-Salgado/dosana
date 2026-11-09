@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo animado de la pantalla de inicio (Android 12+): la cápsula aparece girando y luego
+     salta la insignia con el ✓, que se dibuja de un trazo. En versiones anteriores se usa el
+     logo fijo de drawable/splash_icon.xml. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="108dp"
+            android:height="108dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+            <group
+                android:name="pop"
+                android:pivotX="54"
+                android:pivotY="54"
+                android:scaleX="0.5"
+                android:scaleY="0.5">
+                <group
+                    android:name="capsule"
+                    android:pivotX="54"
+                    android:pivotY="54"
+                    android:rotation="-60">
+                    <path
+                        android:fillColor="#FFFFFF"
+                        android:pathData="M54,43 L40,43 A11,11 0 0,0 40,65 L54,65 Z" />
+                    <path
+                        android:fillColor="#7FE0C8"
+                        android:pathData="M54,43 L68,43 A11,11 0 0,1 68,65 L54,65 Z" />
+                    <path
+                        android:fillColor="#33FFFFFF"
+                        android:pathData="M41,47 L52,47 L52,50 L41,50 A1.5,1.5 0 0,1 41,47 Z" />
+                </group>
+            </group>
+            <group
+                android:name="badge"
+                android:pivotX="70"
+                android:pivotY="38"
+                android:scaleX="0"
+                android:scaleY="0">
+                <path
+                    android:fillColor="#FFC857"
+                    android:pathData="M70,30 A8,8 0 1,1 69.99,30 Z" />
+                <path
+                    android:name="check"
+                    android:fillColor="#00000000"
+                    android:strokeColor="#0B6E5F"
+                    android:strokeWidth="2.4"
+                    android:strokeLineCap="round"
+                    android:strokeLineJoin="round"
+                    android:trimPathEnd="0"
+                    android:pathData="M66.4,38.2 L69,40.8 L73.8,35.6" />
+            </group>
+        </vector>
+    </aapt:attr>
+
+    <target android:name="pop">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="450"
+                    android:valueFrom="0.5"
+                    android:valueTo="1"
+                    android:interpolator="@android:interpolator/overshoot" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="450"
+                    android:valueFrom="0.5"
+                    android:valueTo="1"
+                    android:interpolator="@android:interpolator/overshoot" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="capsule">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:propertyName="rotation"
+                android:duration="600"
+                android:valueFrom="-60"
+                android:valueTo="45"
+                android:interpolator="@android:interpolator/decelerate_cubic" />
+        </aapt:attr>
+    </target>
+
+    <target android:name="badge">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:startOffset="420"
+                    android:duration="260"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:interpolator="@android:interpolator/overshoot" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:startOffset="420"
+                    android:duration="260"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:interpolator="@android:interpolator/overshoot" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="check">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:propertyName="trimPathEnd"
+                android:startOffset="620"
+                android:duration="260"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+</animated-vector>

@@ -51,10 +51,10 @@ data class ProState(
 
 /**
  * Compra única "Dosana Pro" con Google Play Billing. No necesita permiso de internet: la
- * comunicación pasa por la app Play Store. En builds de depuración todo queda desbloqueado.
+ * comunicación pasa por la app Play Store. En depuración y en el APK para compartir todo queda desbloqueado.
  */
 class ProRepository(context: Context, private val scope: CoroutineScope) : PurchasesUpdatedListener {
-    private val _state = MutableStateFlow(ProState(isPro = BuildConfig.DEBUG))
+    private val _state = MutableStateFlow(ProState(isPro = UNLOCKED))
     val state: StateFlow<ProState> = _state.asStateFlow()
 
     private var productDetails: ProductDetails? = null
@@ -128,10 +128,12 @@ class ProRepository(context: Context, private val scope: CoroutineScope) : Purch
         owned.filter { !it.isAcknowledged }.forEach { purchase ->
             client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(purchase.purchaseToken).build())
         }
-        if (owned.isNotEmpty() || BuildConfig.DEBUG) _state.value = _state.value.copy(isPro = true)
+        if (owned.isNotEmpty() || UNLOCKED) _state.value = _state.value.copy(isPro = true)
     }
 
     companion object {
+        private val UNLOCKED = BuildConfig.DEBUG || BuildConfig.UNLOCK_PRO
+
         /** Producto de compra única que hay que crear en Play Console con este mismo id. */
         const val PRODUCT_ID = "dosana_pro"
         val PRO_FEATURES = ProFeature.entries.toSet()

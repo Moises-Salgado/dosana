@@ -468,18 +468,36 @@ private fun Trends(state: HealthUiState) {
                 Triple(stringResource(R.string.journal_sleep), scheme.tertiary) { c: CheckIn -> c.sleep },
             ).forEach { (label, color, selector) ->
                 TrendRow(label, Patterns.trend(state.checkIns, state.today, selector), pain = false)
-                LineChart(listOf(ChartSeries(days.map { d -> byDate[d]?.let(selector)?.toFloat() }, color)), height = 64.dp, minValue = 1f, maxValue = 5f)
+                LineChart(
+                    listOf(ChartSeries(days.map { d -> byDate[d]?.let(selector)?.toFloat() }, color)),
+                    height = 64.dp,
+                    minValue = 1f,
+                    maxValue = 5f,
+                    tooltip = { i -> byDate[days[i]]?.let(selector)?.let { "${Dates.short(days[i])} · $it/5" } },
+                )
             }
             TrendRow(stringResource(R.string.journal_pain, 0).substringBefore(":"), Patterns.trend(state.checkIns, state.today) { it.pain }, pain = true)
-            LineChart(listOf(ChartSeries(days.map { d -> byDate[d]?.pain?.toFloat() }, scheme.error)), height = 64.dp, minValue = 0f, maxValue = 10f)
+            LineChart(
+                listOf(ChartSeries(days.map { d -> byDate[d]?.pain?.toFloat() }, scheme.error)),
+                height = 64.dp,
+                minValue = 0f,
+                maxValue = 10f,
+                tooltip = { i -> byDate[days[i]]?.pain?.let { "${Dates.short(days[i])} · $it/10" } },
+            )
         }
     }
 }
 
 @Composable
 private fun TrendRow(label: String, trend: Trend?, pain: Boolean) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+    // Si la etiqueta y la tendencia no caben juntas, la tendencia baja de línea (sin partir palabras).
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = MaterialTheme.typography.labelLarge)
         if (trend != null) {
             val good = if (pain) trend == Trend.DOWN else trend == Trend.UP
             val bad = if (pain) trend == Trend.UP else trend == Trend.DOWN
@@ -503,9 +521,11 @@ private fun TrendRow(label: String, trend: Trend?, pain: Boolean) {
                     trend == Trend.DOWN -> stringResource(R.string.journal_trend_down)
                     else -> stringResource(R.string.journal_trend_stable)
                 }
-            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(4.dp))
-            Text(text, style = MaterialTheme.typography.labelSmall, color = color)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(text, style = MaterialTheme.typography.labelSmall, color = color)
+            }
         }
     }
 }
@@ -601,7 +621,16 @@ private fun MeasurementCard(
                             MeasurementType.HEART_RATE -> listOf(60f to 100f)
                             else -> emptyList()
                         }
-                    LineChart(listOfNotNull(main, second), bands = bands)
+                    LineChart(
+                        listOfNotNull(main, second),
+                        bands = bands,
+                        tooltip = { i ->
+                            recent.getOrNull(i)?.let { m ->
+                                val at = m.takenAt.atZone(zone)
+                                "${Dates.short(at.toLocalDate())} ${Dates.time(at.toLocalTime())} · ${Health.format(m, state.units)}"
+                            }
+                        },
+                    )
                 } else {
                     Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable(onClick = nav.openPro).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))

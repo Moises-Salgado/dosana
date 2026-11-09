@@ -3,8 +3,10 @@
     <string name="today_history">History</string>
     <string name="adherence_today">Today\'s adherence</string>
     <string name="adherence_day">Adherence</string>
-    <string name="adherence_doses">%1$d of %2$d doses</string>
-    <string name="adherence_none">no doses</string>
+    <plurals name="adherence_doses">
+        <item quantity="one">%1$d of %2$d dose</item>
+        <item quantity="other">%1$d of %2$d doses</item>
+    </plurals>
     <string name="msg_complete">You completed all of today\'s doses!</string>
     <string name="msg_next">Next: %1$s at %2$s</string>
     <string name="msg_late">You have late doses to log.</string>
@@ -58,4 +60,22 @@
     <string name="prn_max_log_anyway">Log anyway</string>
     <string name="prn_logged">%1$s logged at %2$s</string>
     <string name="back_to_today">Back to today</string>
+    <string name="msg_late_one">Overdue: %1$s at %2$s</string>
+    <string name="countdown_now">due now</string>
+    <string name="countdown_minutes">in %1$d min</string>
+    <string name="countdown_hours">in %1$d h</string>
+    <string name="countdown_hours_minutes">in %1$d h %2$d min</string>
+    <string name="notices_show">Show details</string>
+    <string name="notices_hide">Hide details</string>
+    <string name="swipe_skip">Skip</string>
+    <plurals name="today_streak">
+        <item quantity="one">%1$d-day streak</item>
+        <item quantity="other">%1$d-day streak</item>
+    </plurals>
+    <plurals name="notices_more">
+        <item quantity="one">+%1$d more notice</item>
+        <item quantity="other">+%1$d more notices</item>
+    </plurals>
+    <string name="adherence_to_take_today">to take today</string>
+    <string name="adherence_to_take_day">to take that day</string>
 </resources>

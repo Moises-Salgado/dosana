@@ -282,4 +282,18 @@ class DomainTest {
         assertEquals(listOf(monday.minusDays(9), monday.minusDays(6)), weekly.periods.map { it.from })
         assertEquals("13 oct – 2 nov 2026", Dates.range(LocalDate.of(2026, 10, 13), monday))
     }
+
+    @Test
+    fun streakCountsFullDaysAndTodayOnlyWhenComplete() {
+        val m = med()
+        val full = (1..3L).flatMap { listOf(taken(1, monday.minusDays(it), 8), taken(1, monday.minusDays(it), 20)) }
+        // El día -4 quedó a medias: corta la racha.
+        val logs = full + taken(1, monday.minusDays(4), 8) + taken(1, monday, 8)
+        val morning = LocalDateTime.of(monday, LocalTime.of(10, 0))
+        assertEquals(3, Adherence.streak(listOf(m), logs, monday, morning, zone))
+
+        val night = LocalDateTime.of(monday, LocalTime.of(21, 0))
+        assertEquals(4, Adherence.streak(listOf(m), logs + taken(1, monday, 20), monday, night, zone))
+        assertEquals(0, Adherence.streak(listOf(m), emptyList(), monday, night, zone))
+    }
 }

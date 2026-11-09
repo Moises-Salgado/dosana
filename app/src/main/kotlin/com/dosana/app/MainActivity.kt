@@ -3,6 +3,8 @@ package com.dosana.app
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.os.SystemClock
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -11,10 +13,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.dosana.app.data.prefs.AppPalette
@@ -29,9 +33,26 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     private var requested by mutableStateOf<StartDestination?>(null)
 
+    /** La pantalla de inicio se mantiene hasta que se leen los ajustes y los medicamentos. */
+    @Volatile private var contentReady = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splash = installSplashScreen()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // Tope de seguridad: si algo demora, la app se muestra igual.
+        val shownAt = SystemClock.uptimeMillis()
+        splash.setKeepOnScreenCondition { !contentReady && SystemClock.uptimeMillis() - shownAt < 2_500 }
+        splash.setOnExitAnimationListener { provider ->
+            val reduceMotion = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+            if (reduceMotion) {
+                provider.remove()
+                return@setOnExitAnimationListener
+            }
+            // El logo crece un poco mientras la pantalla de inicio se desvanece.
+            runCatching { provider.iconView }.getOrNull()?.animate()?.scaleX(1.25f)?.scaleY(1.25f)?.setDuration(320L)?.start()
+            provider.view.animate().alpha(0f).setDuration(320L).withEndAction { provider.remove() }.start()
+        }
         val container = (application as DosanaApp).container
         requested = destinationFrom(intent)
         setContent {
@@ -56,8 +77,9 @@ class MainActivity : ComponentActivity() {
                 if (pro.isPro || settings.palette == AppPalette.DOSANA || settings.palette == AppPalette.DYNAMIC) settings.palette else AppPalette.DOSANA
             DosanaTheme(themeMode = settings.themeMode, palette = palette, amoled = settings.amoled) {
                 Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize()) {
+                    if (loaded != null && medicationCount != null) SideEffect { contentReady = true }
                     when {
-                        // Mientras carga no se muestra nada: así la bienvenida no parpadea a quien ya usa la app.
+                        // Mientras carga sigue la pantalla de inicio: así la bienvenida no parpadea a quien ya usa la app.
                         loaded == null || medicationCount == null -> Unit
                         !settings.onboardingDone && medicationCount == 0 ->
                             OnboardingScreen(onFinish = { lifecycleScope.launch { container.settings.setOnboardingDone() } })

@@ -121,6 +121,37 @@ object Adherence {
         }
     }
 
+    /** Hasta cuántos días atrás se cuenta una racha. */
+    const val STREAK_WINDOW_DAYS = 120L
+
+    /**
+     * Días seguidos con todas las tomas registradas, terminando hoy si el día ya está completo
+     * (todas sus tomas, también las de más tarde) o ayer si no. Los días sin tomas programadas no
+     * cortan la racha. Se miran como máximo [window] días hacia atrás.
+     */
+    fun streak(
+        medications: List<Medication>,
+        logs: List<DoseLog>,
+        today: LocalDate,
+        now: LocalDateTime,
+        zone: ZoneId = ZoneId.systemDefault(),
+        window: Long = STREAK_WINDOW_DAYS,
+    ): Int {
+        val from = today.minusDays(window)
+        val todayStats = forRange(medications, logs, today, today, endOf(today), zone)
+        var day = if (todayStats.expected > 0 && todayStats.taken == todayStats.expected) today else today.minusDays(1)
+        var streak = 0
+        while (streak < window && !day.isBefore(from)) {
+            val stats = forRange(medications, logs, day, day, now, zone)
+            if (stats.expected > 0) {
+                if (stats.taken < stats.expected) break
+                streak++
+            }
+            day = day.minusDays(1)
+        }
+        return streak
+    }
+
     /** Los SOS no tienen tomas esperadas: no cuentan para la adherencia. */
     private fun asNeededIds(medications: List<Medication>): Set<Long> =
         medications.filter { Schedule.isAsNeeded(it) }.map { it.id }.toSet()

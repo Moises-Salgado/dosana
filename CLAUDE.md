@@ -10,6 +10,7 @@ Gradle necesita JDK 21: `export JAVA_HOME="/c/Program Files/Android/Android Stud
 - APK debug: `./gradlew assembleDebug` → `%LOCALAPPDATA%\dosana-build\app\outputs\apk\debug\` (carpeta definida por `dosana.buildRoot` en `local.properties`; sin esa clave, `app/build`)
 - Instalar: `./gradlew installDebug`
 - Google Play: `./gradlew bundleRelease` → `...\dosana-build\app\outputs\bundle\release\app-release.aab`. Firma con la llave de subida definida en `keystore.properties` (raíz, ignorado) o `%USERPROFILE%\.dosana\keystore.properties`; sin ella el release sale sin firmar. R8 y `shrinkResources` activos: subir también `mapping.txt`.
+- APK para pasar a otras personas (fuera de Google Play): `./gradlew assembleShare` → `...\dosana-buildpp\outputspk\sharepp-share.apk`. Igual al release, firmado con la misma llave y con Pro desbloqueado (`BuildConfig.UNLOCK_PRO`). Para actualizar sin perder datos, subir `versionCode` y firmar siempre con la misma llave.
 - CI: `.github/workflows/ci.yml` (pruebas, lint y release sin firmar).
 
 ## Reglas del proyecto
@@ -24,6 +25,13 @@ Gradle necesita JDK 21: `export JAVA_HOME="/c/Program Files/Android/Android Stud
 - Funciones Pro: `ProRepository.has(ProFeature.X)`; en debug todo está desbloqueado.
 - Textos de UI en `res/values*/strings_<pantalla>.xml`: inglés en `values/` (respaldo mundial), español en `values-es/`, portugués en `values-pt/`. Cantidades con `<plurals>`, nunca "(s)". Textos del dominio y del reporte en tablas de Kotlin (`domain/Labels.kt`, `Report.kt`) según `Lang.current()`.
 - Código e identificadores en inglés.
+
+## Diseño y movimiento
+
+- Títulos y cifras usan Figtree (`res/font`, un archivo por peso: algunos teléfonos ignoran los pesos de una fuente variable); cuerpo y etiquetas, la fuente del sistema. Cifras que se animan: `fontFeatureSettings = "tnum"`.
+- Todo movimiento decorativo continuo (fondos, olas, brillos, papel picado) se apaga con `AppTheme.reduceMotion` ("Quitar animaciones" de Android).
+- Colores con significado fijo: verde = tomada, ámbar = pendiente o advertencia, rojo = atrasada o error (`AppTheme.status`). En oscuro, superficies de color con tonos `*Container`, nunca el `primary` claro de fondo.
+- Los avisos de Hoy van en `NoticeStrip` (una franja que se despliega), no en tarjetas sueltas.
 
 ## Diseño adaptable (obligatorio)
 

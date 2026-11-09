@@ -5,21 +5,16 @@ import android.content.Context
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.animateIntAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -49,7 +44,6 @@ import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Celebration
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.MoreVert
@@ -68,8 +62,8 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -83,7 +77,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -91,7 +84,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
@@ -110,7 +102,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dosana.app.R
-import com.dosana.app.domain.AdherenceStats
 import com.dosana.app.domain.Dates
 import com.dosana.app.domain.DayPeriod
 import com.dosana.app.domain.DoseItem
@@ -121,25 +112,23 @@ import com.dosana.app.domain.displayName
 import com.dosana.app.domain.label
 import com.dosana.app.ui.LocalNavActions
 import com.dosana.app.ui.appContainer
-import com.dosana.app.ui.components.ConfettiBurst
 import com.dosana.app.ui.components.EmptyState
 import com.dosana.app.ui.components.FitText
-import com.dosana.app.ui.components.NoticeCard
+import com.dosana.app.ui.components.Notice
+import com.dosana.app.ui.components.NoticeStrip
 import com.dosana.app.ui.components.PillBadge
-import com.dosana.app.ui.components.ProgressBar
 import com.dosana.app.ui.components.ScreenHeader
 import com.dosana.app.ui.components.SectionTitle
 import com.dosana.app.ui.components.StatusPill
 import com.dosana.app.ui.profiles.ProfileSwitcherButton
 import com.dosana.app.ui.reminders.Reliability
 import com.dosana.app.ui.theme.AppTheme
-import com.dosana.app.ui.theme.PercentStyle
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
 
 /** "Tomar todas" incluye las tomas que vencen dentro de este margen. */
-private const val TAKE_ALL_WINDOW_MINUTES = 90L
+internal const val TAKE_ALL_WINDOW_MINUTES = 90L
 
 @Composable
 fun TodayScreen(onAddMedication: () -> Unit) {
@@ -187,7 +176,8 @@ fun TodayScreen(onAddMedication: () -> Unit) {
                 } else {
                     resources.getString(R.string.snack_taken_many, items.size)
                 }
-            val result = snackbar.showSnackbar(message = message, actionLabel = undoLabel, withDismissAction = false)
+            // Con "Deshacer" el aviso sería indefinido y taparía la última toma: se cierra solo a los 10 s.
+            val result = snackbar.showSnackbar(message = message, actionLabel = undoLabel, withDismissAction = false, duration = SnackbarDuration.Long)
             if (result == SnackbarResult.ActionPerformed) vm.undoAll(items.map { it.dose.key })
         }
     }
@@ -201,11 +191,87 @@ fun TodayScreen(onAddMedication: () -> Unit) {
                     snackbar.showSnackbar(
                         resources.getString(R.string.prn_logged, item.medication.name, Dates.time(key.time)),
                         actionLabel = undoLabel,
+                        duration = SnackbarDuration.Long,
                     )
                 if (result == SnackbarResult.ActionPerformed) vm.undo(key)
             }
         }
     }
+
+    // Avisos ordenados por importancia, juntos en una franja compacta bajo la tarjeta del día.
+    val reliabilityNotice: Notice? =
+        when {
+            !state.isToday || !state.hasMedications -> null
+            !reliability.notifications ->
+                Notice(
+                    key = "notifications",
+                    icon = Icons.Rounded.NotificationsActive,
+                    title = stringResource(R.string.notice_notifications_title),
+                    message = stringResource(R.string.notice_notifications_body),
+                    container = MaterialTheme.colorScheme.errorContainer,
+                    content = MaterialTheme.colorScheme.onErrorContainer,
+                    actionLabel = stringResource(R.string.action_enable),
+                    onAction = {
+                        val prefs = context.getSharedPreferences("ui", Context.MODE_PRIVATE)
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !prefs.getBoolean("denied_once", false)) {
+                            prefs.edit { putBoolean("denied_once", true) }
+                            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            Reliability.openNotificationSettings(context)
+                        }
+                    },
+                    critical = true,
+                )
+            !reliability.exactAlarms ->
+                Notice(
+                    key = "exact",
+                    icon = Icons.Rounded.AccessAlarm,
+                    title = stringResource(R.string.notice_exact_title),
+                    message = stringResource(R.string.notice_exact_body),
+                    container = AppTheme.status.warningContainer,
+                    content = AppTheme.status.onWarningContainer,
+                    actionLabel = stringResource(R.string.action_allow),
+                    onAction = { Reliability.openExactAlarmSettings(context) },
+                )
+            reliability.aggressiveBrand && !reliability.batteryUnrestricted && !Reliability.acknowledged(context) ->
+                Notice(
+                    key = "battery",
+                    icon = Icons.Rounded.BatteryAlert,
+                    title = stringResource(R.string.notice_reliable_title, reliability.brand),
+                    message = stringResource(R.string.notice_reliable_body),
+                    container = MaterialTheme.colorScheme.tertiaryContainer,
+                    content = MaterialTheme.colorScheme.onTertiaryContainer,
+                    actionLabel = stringResource(R.string.notice_reliable_action),
+                    onAction = nav.openRemindersGuide,
+                )
+            else -> null
+        }
+    val anyOut = state.stockAlerts.any { it.second.level == StockLevel.OUT }
+    val stockNotice: Notice? =
+        if (state.isToday && state.stockAlerts.isNotEmpty()) {
+            Notice(
+                key = "stock",
+                icon = Icons.Rounded.WarningAmber,
+                title = stringResource(if (anyOut) R.string.stock_out_title else R.string.stock_low_title),
+                message =
+                    state.stockAlerts.joinToString(" · ") { (med, status) ->
+                        if (status.level == StockLevel.OUT) resources.getString(R.string.stock_item_out, med.name) else "${med.name}: ${Dates.dayCount(status.daysLeft ?: 0)}"
+                    },
+                container = AppTheme.status.warningContainer,
+                content = AppTheme.status.onWarningContainer,
+                actionLabel = stringResource(R.string.action_restock),
+                onAction = nav.openPills,
+            )
+        } else {
+            null
+        }
+    val notices =
+        listOfNotNull(
+            reliabilityNotice?.takeIf { it.critical },
+            stockNotice?.takeIf { anyOut },
+            reliabilityNotice?.takeIf { !it.critical },
+            stockNotice?.takeIf { !anyOut },
+        )
 
     Scaffold(snackbarHost = { SnackbarHost(snackbar) }, contentWindowInsets = WindowInsets(0)) { inner ->
         LazyColumn(modifier = Modifier.fillMaxSize().padding(inner), contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -234,56 +300,6 @@ fun TodayScreen(onAddMedication: () -> Unit) {
                 }
             }
 
-            if (state.isToday && state.hasMedications) {
-                if (!reliability.notifications) {
-                    item {
-                        NoticeCard(
-                            icon = Icons.Rounded.NotificationsActive,
-                            title = stringResource(R.string.notice_notifications_title),
-                            message = stringResource(R.string.notice_notifications_body),
-                            container = MaterialTheme.colorScheme.errorContainer,
-                            content = MaterialTheme.colorScheme.onErrorContainer,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                            action = {
-                                TextButton(onClick = {
-                                    val prefs = context.getSharedPreferences("ui", Context.MODE_PRIVATE)
-                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !prefs.getBoolean("denied_once", false)) {
-                                        prefs.edit { putBoolean("denied_once", true) }
-                                        permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                    } else {
-                                        Reliability.openNotificationSettings(context)
-                                    }
-                                }) { Text(stringResource(R.string.action_enable)) }
-                            },
-                        )
-                    }
-                } else if (!reliability.exactAlarms) {
-                    item {
-                        NoticeCard(
-                            icon = Icons.Rounded.AccessAlarm,
-                            title = stringResource(R.string.notice_exact_title),
-                            message = stringResource(R.string.notice_exact_body),
-                            container = AppTheme.status.warningContainer,
-                            content = AppTheme.status.onWarningContainer,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                            action = { TextButton(onClick = { Reliability.openExactAlarmSettings(context) }) { Text(stringResource(R.string.action_allow)) } },
-                        )
-                    }
-                } else if (reliability.aggressiveBrand && !reliability.batteryUnrestricted && !Reliability.acknowledged(context)) {
-                    item {
-                        NoticeCard(
-                            icon = Icons.Rounded.BatteryAlert,
-                            title = stringResource(R.string.notice_reliable_title, reliability.brand),
-                            message = stringResource(R.string.notice_reliable_body),
-                            container = MaterialTheme.colorScheme.tertiaryContainer,
-                            content = MaterialTheme.colorScheme.onTertiaryContainer,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                            action = { TextButton(onClick = nav.openRemindersGuide) { Text(stringResource(R.string.notice_reliable_action)) } },
-                        )
-                    }
-                }
-            }
-
             if (!state.loading && !state.hasMedications) {
                 item {
                     EmptyState(
@@ -303,25 +319,10 @@ fun TodayScreen(onAddMedication: () -> Unit) {
             }
 
             if (state.hasMedications && state.sections.isNotEmpty()) {
-                item { AdherenceCard(state, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
+                item(key = "adherence") { AdherenceCard(state, onTake = { onTake(it) }, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
             }
-
-            if (state.isToday && state.stockAlerts.isNotEmpty()) {
-                item {
-                    val anyOut = state.stockAlerts.any { it.second.level == StockLevel.OUT }
-                    NoticeCard(
-                        icon = Icons.Rounded.WarningAmber,
-                        title = stringResource(if (anyOut) R.string.stock_out_title else R.string.stock_low_title),
-                        message =
-                            state.stockAlerts.joinToString(" · ") { (med, status) ->
-                                if (status.level == StockLevel.OUT) resources.getString(R.string.stock_item_out, med.name) else "${med.name}: ${Dates.dayCount(status.daysLeft ?: 0)}"
-                            },
-                        container = AppTheme.status.warningContainer,
-                        content = AppTheme.status.onWarningContainer,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                        action = { TextButton(onClick = nav.openPills) { Text(stringResource(R.string.action_restock)) } },
-                    )
-                }
+            if (notices.isNotEmpty()) {
+                item(key = "notices") { NoticeStrip(notices, Modifier.padding(horizontal = 16.dp, vertical = 6.dp).animateItem()) }
             }
 
             if (state.hasMedications && state.sections.isEmpty() && state.asNeeded.isEmpty()) {
@@ -358,14 +359,21 @@ fun TodayScreen(onAddMedication: () -> Unit) {
                     )
                 }
                 items(items, key = { "${it.dose.key}" }) { item ->
-                    DoseCard(
-                        item = item,
-                        canLog = canLog,
+                    val logged = item.state == DoseState.TAKEN || item.state == DoseState.SKIPPED
+                    SwipeToLog(
+                        enabled = canLog && !logged,
                         onTake = { onTake(listOf(item)) },
                         onSkip = { vm.skip(item.dose.key) },
-                        onUndo = { vm.undo(item.dose.key) },
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 5.dp).animateItem(),
-                    )
+                    ) {
+                        DoseCard(
+                            item = item,
+                            canLog = canLog,
+                            onTake = { onTake(listOf(item)) },
+                            onSkip = { vm.skip(item.dose.key) },
+                            onUndo = { vm.undo(item.dose.key) },
+                        )
+                    }
                 }
             }
 
@@ -415,7 +423,7 @@ private fun WeekStrip(week: List<DaySummary>, selected: LocalDate, today: LocalD
     val status = AppTheme.status
     val scheme = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        week.forEach { day ->
+        week.forEachIndexed { index, day ->
             val isSelected = day.date == selected
             val background by animateColorAsState(if (isSelected) scheme.primaryContainer else scheme.surface, label = "dayBg")
             val fraction = day.stats.fraction
@@ -426,7 +434,13 @@ private fun WeekStrip(week: List<DaySummary>, selected: LocalDate, today: LocalD
                     fraction >= 0.5f -> status.warning
                     else -> scheme.error
                 }
-            val sweep by animateFloatAsState(if (day.stats.expected == 0) 0f else fraction, tween(700), label = "ring")
+            val target = if (day.stats.expected == 0) 0f else fraction
+            val ring = remember { Animatable(0f) }
+            LaunchedEffect(target) {
+                val first = ring.value == 0f
+                ring.animateTo(target, tween(durationMillis = 700, delayMillis = if (first) 120 + index * 55 else 0, easing = FastOutSlowInEasing))
+            }
+            val sweep = ring.value
             Column(
                 modifier = Modifier.weight(1f).clip(MaterialTheme.shapes.medium).background(background).clickable { onSelect(day.date) }.padding(vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -455,87 +469,6 @@ private fun WeekStrip(week: List<DaySummary>, selected: LocalDate, today: LocalD
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun AdherenceCard(state: TodayUiState, modifier: Modifier = Modifier) {
-    val stats: AdherenceStats = state.stats
-    val scheme = MaterialTheme.colorScheme
-    val gradient = Brush.linearGradient(listOf(scheme.primary, scheme.primary.copy(alpha = 0.82f), scheme.tertiary))
-    val onColor = scheme.onPrimary
-    val complete = stats.expected > 0 && stats.taken == stats.expected
-
-    // Celebra solo cuando el día se completa mientras miras la app, no al abrirla.
-    var celebrations by rememberSaveable { mutableIntStateOf(0) }
-    var wasComplete by remember { mutableStateOf<Boolean?>(null) }
-    LaunchedEffect(complete, stats.expected, state.date) {
-        if (stats.expected == 0 || !state.isToday) {
-            wasComplete = null
-            return@LaunchedEffect
-        }
-        if (wasComplete == false && complete) celebrations++
-        wasComplete = complete
-    }
-    val percent by animateIntAsState(stats.percent ?: 0, tween(durationMillis = 700), label = "percent")
-    val missing = stats.expected - stats.taken - stats.skipped
-
-    Box(modifier = modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(gradient)) {
-        Column(Modifier.padding(20.dp).animateContentSize()) {
-            Text(
-                stringResource(if (state.isToday) R.string.adherence_today else R.string.adherence_day),
-                style = MaterialTheme.typography.titleSmall,
-                color = onColor.copy(alpha = 0.9f),
-            )
-            Spacer(Modifier.height(4.dp))
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(
-                    text = if (stats.percent == null) "—" else "$percent %",
-                    style = PercentStyle,
-                    color = onColor,
-                    maxLines = 1,
-                    softWrap = false,
-                )
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    text = if (stats.expected == 0) stringResource(R.string.adherence_none) else stringResource(R.string.adherence_doses, stats.taken, stats.expected),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = onColor.copy(alpha = 0.9f),
-                    modifier = Modifier.padding(bottom = 8.dp),
-                )
-            }
-            Spacer(Modifier.height(12.dp))
-            ProgressBar(fraction = stats.fraction, color = onColor, trackColor = onColor.copy(alpha = 0.25f), height = 12.dp)
-            Spacer(Modifier.height(14.dp))
-            val next = state.next
-            val message =
-                when {
-                    state.date.isAfter(state.today) -> stringResource(R.string.msg_future)
-                    state.isPast && missing > 0 -> pluralStringResource(R.plurals.msg_past_missing, missing, missing)
-                    state.isPast -> stringResource(R.string.msg_past_complete)
-                    complete -> stringResource(R.string.msg_complete)
-                    next != null -> stringResource(R.string.msg_next, next.dose.medication.displayName(), Dates.time(next.dose.time))
-                    stats.expected > 0 -> stringResource(R.string.msg_late)
-                    else -> stringResource(R.string.msg_rest)
-                }
-            AnimatedContent(
-                targetState = message,
-                transitionSpec = { (fadeIn(tween(300)) + slideInVertically { it / 2 }) togetherWith fadeOut(tween(150)) },
-                label = "nextMessage",
-            ) { text ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        if (complete) Icons.Rounded.Celebration else Icons.Rounded.Schedule,
-                        contentDescription = null,
-                        tint = onColor,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(text, style = MaterialTheme.typography.bodyMedium, color = onColor, fontWeight = FontWeight.Medium)
-                }
-            }
-        }
-        ConfettiBurst(trigger = celebrations, modifier = Modifier.matchParentSize())
     }
 }
 
@@ -646,28 +579,7 @@ private fun DoseCard(
                     }
                 }
                 Spacer(Modifier.width(8.dp))
-                if (canLog) {
-                    AnimatedContent(
-                        targetState = item.state,
-                        transitionSpec = {
-                            (fadeIn(tween(220)) + scaleIn(spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium), initialScale = 0.4f))
-                                .togetherWith(fadeOut(tween(120)))
-                        },
-                        contentAlignment = Alignment.CenterEnd,
-                        label = "doseAction",
-                    ) { state ->
-                        when (state) {
-                            DoseState.PENDING ->
-                                FilledTonalButton(onClick = onTake, contentPadding = PaddingValues(horizontal = 20.dp)) { Text(stringResource(R.string.take), maxLines = 1) }
-                            DoseState.LATE ->
-                                Button(onClick = onTake, contentPadding = PaddingValues(horizontal = 20.dp)) { Text(stringResource(R.string.take), maxLines = 1) }
-                            DoseState.MISSED ->
-                                OutlinedButton(onClick = onTake, contentPadding = PaddingValues(horizontal = 16.dp)) { Text(stringResource(R.string.log_dose), maxLines = 1) }
-                            DoseState.TAKEN -> Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = status.success, modifier = Modifier.size(36.dp))
-                            DoseState.SKIPPED -> Spacer(Modifier.size(36.dp))
-                        }
-                    }
-                }
+                if (canLog) DoseAction(item.state, onTake)
             }
         }
     }

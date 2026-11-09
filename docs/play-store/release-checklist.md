@@ -86,7 +86,7 @@ Google solo acepta versiones firmadas con tu **llave de carga** (*upload key*), 
 
 - [ ] Espera el mensaje `BUILD SUCCESSFUL`. El archivo queda en:
   `C:\Users\misb_\AppData\Local\dosana-build\app\outputs\bundle\release\app-release.aab`
-- [ ] Cada vez que subas una versión nueva, el **versionCode** debe ser mayor que el anterior (hoy es 2, versión 2.0.0). Si Play Console dice «ya se usó este código de versión», pide que lo suban en el proyecto y vuelve a generar el AAB.
+- [ ] Cada vez que subas una versión nueva, el **versionCode** debe ser mayor que el anterior (hoy es 3, versión 2.1.0). Si Play Console dice «ya se usó este código de versión», pide que lo suban en el proyecto y vuelve a generar el AAB.
 
 ## 7. Prueba interna (para ti y unas pocas personas)
 

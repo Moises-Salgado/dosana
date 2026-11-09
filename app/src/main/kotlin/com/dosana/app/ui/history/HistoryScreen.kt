@@ -93,7 +93,7 @@ class HistoryViewModel(private val container: AppContainer) : ViewModel() {
         combine(month, container.settings.activeProfileId) { m, profile -> m to profile }
             .flatMapLatest { (m, profile) ->
                 val today = LocalDate.now(container.clock())
-                val from = minOf(m.atDay(1), today.minusDays(STREAK_WINDOW))
+                val from = minOf(m.atDay(1), today.minusDays(Adherence.STREAK_WINDOW_DAYS))
                 combine(
                     container.treatment.observeMedications(profile),
                     container.treatment.observeLogs(from, maxOf(m.atEndOfMonth(), today)),
@@ -105,27 +105,12 @@ class HistoryViewModel(private val container: AppContainer) : ViewModel() {
                     val days =
                         generateSequence(m.atDay(1)) { it.plusDays(1) }.takeWhile { !it.isAfter(last) }
                             .associateWith { Adherence.forRange(scheduled, logs, it, it, now, zone) }
-                    var streak = 0
-                    var day = today
-                    val todayStats = Adherence.forRange(scheduled, logs, today, today, now, zone)
-                    if (todayStats.expected == 0 || todayStats.taken < todayStats.expected) day = today.minusDays(1)
-                    while (streak < STREAK_WINDOW) {
-                        val s = Adherence.forRange(scheduled, logs, day, day, now, zone)
-                        if (s.expected == 0) {
-                            day = day.minusDays(1)
-                            if (day.isBefore(from)) break
-                            continue
-                        }
-                        if (s.taken < s.expected) break
-                        streak++
-                        day = day.minusDays(1)
-                    }
                     HistoryUiState(
                         month = m,
                         today = today,
                         days = days,
                         monthStats = Adherence.forRange(scheduled, logs, m.atDay(1), last, now, zone),
-                        streak = streak,
+                        streak = Adherence.streak(scheduled, logs, today, now, zone),
                     )
                 }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HistoryUiState())
@@ -136,10 +121,6 @@ class HistoryViewModel(private val container: AppContainer) : ViewModel() {
 
     fun next() {
         if (month.value.isBefore(YearMonth.now(container.clock()))) month.value = month.value.plusMonths(1)
-    }
-
-    private companion object {
-        const val STREAK_WINDOW = 120L
     }
 }
 

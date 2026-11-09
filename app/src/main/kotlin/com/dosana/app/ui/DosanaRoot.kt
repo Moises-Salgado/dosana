@@ -2,6 +2,12 @@ package com.dosana.app.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
@@ -170,7 +176,7 @@ fun DosanaRoot(
                                 NavigationBarItem(
                                     selected = selected,
                                     onClick = { nav.switchTab(tab.route) },
-                                    icon = { Icon(if (selected) tab.selected else tab.unselected, contentDescription = null) },
+                                    icon = { NavIcon(tab, selected) },
                                     label = { FitText(stringResource(tab.label), style = MaterialTheme.typography.labelMedium) },
                                 )
                             }
@@ -187,7 +193,7 @@ fun DosanaRoot(
                                 NavigationRailItem(
                                     selected = selected,
                                     onClick = { nav.switchTab(tab.route) },
-                                    icon = { Icon(if (selected) tab.selected else tab.unselected, contentDescription = null) },
+                                    icon = { NavIcon(tab, selected) },
                                     label = { Text(stringResource(tab.label), maxLines = 1) },
                                     modifier = Modifier.padding(vertical = 4.dp),
                                 )
@@ -241,6 +247,37 @@ private fun DosanaNavHost(nav: NavHostController, modifier: Modifier) {
         composable<RemindersGuideRoute>(enterTransition = { slideIn }, popExitTransition = { slideOut }) { RemindersGuideScreen(onBack = { nav.popBackStack() }) }
         composable<ProRoute>(enterTransition = { slideIn }, popExitTransition = { slideOut }) { ProScreen(onBack = { nav.popBackStack() }) }
         composable<ProfilesRoute>(enterTransition = { slideIn }, popExitTransition = { slideOut }) { ProfilesScreen(onBack = { nav.popBackStack() }) }
+    }
+}
+
+/**
+ * Ícono de pestaña: al elegirla se encoge un instante y rebota, y pasa de contorno a relleno.
+ * No rebota al aparecer la barra, solo cuando cambia la pestaña.
+ */
+@Composable
+private fun NavIcon(tab: Tab, selected: Boolean) {
+    val scale = remember { Animatable(1f) }
+    var first by remember { mutableStateOf(true) }
+    LaunchedEffect(selected) {
+        if (first) {
+            first = false
+            return@LaunchedEffect
+        }
+        if (selected) {
+            scale.animateTo(0.8f, tween(durationMillis = 90))
+            scale.animateTo(1f, spring(dampingRatio = 0.32f, stiffness = 650f))
+        }
+    }
+    Crossfade(targetState = selected, animationSpec = tween(durationMillis = 200), label = "navIcon") { on ->
+        Icon(
+            if (on) tab.selected else tab.unselected,
+            contentDescription = null,
+            modifier =
+                Modifier.graphicsLayer {
+                    scaleX = scale.value
+                    scaleY = scale.value
+                },
+        )
     }
 }
 

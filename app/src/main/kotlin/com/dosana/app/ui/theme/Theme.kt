@@ -21,9 +21,12 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dosana.app.R
 import com.dosana.app.data.prefs.AppPalette
 import com.dosana.app.data.prefs.ThemeMode
 import com.materialkolor.PaletteStyle
@@ -157,22 +160,47 @@ private val DarkStatus =
 
 val LocalStatusColors = staticCompositionLocalOf { LightStatus }
 
+/**
+ * Figtree (OFL, incluida en res/font como un archivo por peso: algunos teléfonos no aplican los
+ * pesos de la fuente variable) para títulos y números: da personalidad sin perder legibilidad.
+ * El cuerpo y las etiquetas siguen con la fuente del sistema, más angosta, para que nada se parta.
+ */
+val Figtree =
+    FontFamily(
+        Font(R.font.figtree_regular, FontWeight.Normal),
+        Font(R.font.figtree_medium, FontWeight.Medium),
+        Font(R.font.figtree_semibold, FontWeight.SemiBold),
+        Font(R.font.figtree_bold, FontWeight.Bold),
+        Font(R.font.figtree_extrabold, FontWeight.ExtraBold),
+    )
+
 private val AppTypography =
     Typography().run {
+        fun TextStyle.brand(weight: FontWeight = FontWeight.SemiBold) = copy(fontFamily = Figtree, fontWeight = weight)
         copy(
-            displaySmall = displaySmall.copy(fontWeight = FontWeight.SemiBold),
-            headlineLarge = headlineLarge.copy(fontWeight = FontWeight.SemiBold),
-            headlineMedium = headlineMedium.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-0.25).sp),
-            headlineSmall = headlineSmall.copy(fontWeight = FontWeight.SemiBold),
-            titleLarge = titleLarge.copy(fontWeight = FontWeight.SemiBold),
-            titleMedium = titleMedium.copy(fontWeight = FontWeight.SemiBold),
-            titleSmall = titleSmall.copy(fontWeight = FontWeight.SemiBold),
+            displayLarge = displayLarge.brand(FontWeight.Bold),
+            displayMedium = displayMedium.brand(FontWeight.Bold),
+            displaySmall = displaySmall.brand(FontWeight.Bold),
+            headlineLarge = headlineLarge.brand(FontWeight.Bold),
+            headlineMedium = headlineMedium.brand(FontWeight.Bold).copy(letterSpacing = (-0.25).sp),
+            headlineSmall = headlineSmall.brand(FontWeight.Bold),
+            titleLarge = titleLarge.brand(FontWeight.Bold),
+            titleMedium = titleMedium.brand(),
+            titleSmall = titleSmall.brand(),
             labelLarge = labelLarge.copy(fontWeight = FontWeight.SemiBold),
         )
     }
 
-/** Número grande del porcentaje de adherencia. */
-val PercentStyle = TextStyle(fontSize = 44.sp, lineHeight = 48.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1).sp)
+/** Número grande del porcentaje de adherencia: cifras de ancho fijo para que no salte al contar. */
+val PercentStyle =
+    TextStyle(
+        fontFamily = Figtree,
+        fontSize = 48.sp,
+        lineHeight = 52.sp,
+        fontWeight = FontWeight.ExtraBold,
+        letterSpacing = (-1.5).sp,
+        fontFeatureSettings = "tnum",
+    )
 
 private val AppShapes =
     Shapes(
@@ -231,7 +259,10 @@ fun DosanaTheme(
 ) {
     val dark = isAppInDarkTheme(themeMode)
     val colors = animateColorScheme(colorSchemeFor(palette, dark, amoled))
-    CompositionLocalProvider(LocalStatusColors provides if (dark) DarkStatus else LightStatus) {
+    CompositionLocalProvider(
+        LocalStatusColors provides if (dark) DarkStatus else LightStatus,
+        LocalReduceMotion provides rememberReduceMotion(),
+    ) {
         MaterialTheme(colorScheme = colors, typography = AppTypography, shapes = AppShapes, content = content)
     }
 }
@@ -283,4 +314,8 @@ private fun animated(color: Color): Color = animateColorAsState(color, tween(dur
 object AppTheme {
     val status: StatusColors
         @Composable get() = LocalStatusColors.current
+
+    /** true si el usuario activó "Quitar animaciones" en Android: sin movimiento decorativo. */
+    val reduceMotion: Boolean
+        @Composable get() = LocalReduceMotion.current
 }

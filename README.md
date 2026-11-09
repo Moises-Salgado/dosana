@@ -6,7 +6,7 @@ App Android para gestionar medicamentos, seguir tratamientos y la salud de una o
 
 | Pestaña | Qué hace |
 |---|---|
-| **Hoy** | Franja semanal para revisar o completar días anteriores, tomas agrupadas en Mañana / Tarde / Noche, adherencia animada, "Tomar" con un toque (vibración y Deshacer), "Tomar todas", omitir, estados *Atrasada* y *Perdida*, medicamentos según necesidad (SOS) con máximo diario, alertas de stock y aviso si el teléfono puede bloquear los recordatorios. |
+| **Hoy** | Franja semanal para revisar o completar días anteriores, tomas agrupadas en Mañana / Tarde / Noche, tarjeta de adherencia viva (fondo que se mueve, ola que sube con las tomas, color de ámbar a verde, racha y cuenta regresiva a la próxima toma con botón "Tomar"), "Tomar" con un toque (el botón se vuelve ✓, vibración y Deshacer) o deslizando la toma (derecha toma, izquierda omite), "Tomar todas", estados *Atrasada* y *Perdida*, medicamentos según necesidad (SOS) con máximo diario y los avisos (permisos, stock, batería) juntos en una franja compacta. |
 | **Historial** | Calendario mensual con el cumplimiento de cada día, racha actual y edición de días pasados. |
 | **Pastillas** | Stock en casa, días que alcanza y fecha estimada de término, precio y unidades por caja, gasto mensual, reponer por cajas o conteo exacto. Los SOS estiman su consumo con el historial real. |
 | **Salud** | *Síntomas* con intensidad 0–10, zona del cuerpo, duración, alivio, foto y seguimiento a las 3 h para los moderados o severos; avisos de síntomas de alarma con números de emergencia del país (y enlace a farmacovigilancia del ISP en Chile). *Diario* de ánimo, energía, sueño y dolor. *Mediciones* de presión, glucosa, peso, temperatura, saturación y pulso con rangos de referencia y gráficos. *Patrones*: síntomas que aparecen tras una toma, tendencias y duración. |
@@ -27,6 +27,8 @@ App Android para gestionar medicamentos, seguir tratamientos y la salud de una o
 **Personalización:** 19 íconos de pastillas (o el automático según la presentación) y color por medicamento, modo Sistema / Claro / Oscuro, 8 paletas más Material You, negro puro para OLED, idioma por app, unidades (mg/dL o mmol/L, kg o lb, °C o °F) y 15 monedas.
 
 **Todas las pantallas:** del teléfono más angosto con letra grande a tablets y plegables (riel lateral desde 600 dp), sin palabras partidas.
+
+**Diseño y movimiento:** títulos y cifras en Figtree (cifras de ancho fijo), pantalla de inicio con el logo animado, íconos de la barra que rebotan al elegirlos, gráficos que se dibujan y se recorren con el dedo (valor de cada punto con vibración suave). Con "Quitar animaciones" de Android, el movimiento decorativo se apaga.
 
 ## Abrir y ejecutar
 
