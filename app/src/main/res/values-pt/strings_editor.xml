@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="editor_new">Novo remédio</string>
+    <string name="editor_edit">Editar remédio</string>
+    <string name="editor_save_new">Salvar remédio</string>
+    <string name="editor_save_changes">Salvar alterações</string>
+    <string name="editor_name">Nome do remédio *</string>
+    <string name="editor_name_hint">Ex.: Metformina</string>
+    <string name="editor_name_error">Digite o nome</string>
+    <string name="editor_strength">Concentração</string>
+    <string name="editor_strength_hint">Ex.: 850 mg</string>
+    <string name="editor_form">Apresentação</string>
+    <string name="editor_dose">Dose por vez</string>
+    <string name="editor_less">Menos</string>
+    <string name="editor_more">Mais</string>
+    <string name="editor_schedule_type">Frequência</string>
+    <string name="editor_times">Horários</string>
+    <string name="editor_add_time">Adicionar horário</string>
+    <string name="editor_remove">Remover</string>
+    <string name="editor_quick_frequency">Frequência rápida</string>
+    <string name="editor_freq_1">1 vez ao dia</string>
+    <string name="editor_freq_2">A cada 12 h</string>
+    <string name="editor_freq_3">A cada 8 h</string>
+    <string name="editor_freq_4">A cada 6 h</string>
+    <string name="editor_times_error">Adicione pelo menos um horário ou escolha Se necessário.</string>
+    <string name="editor_all_days">Todos os dias</string>
+    <string name="editor_days_error">Escolha pelo menos um dia.</string>
+    <string name="editor_every_n">A cada %1$d dias</string>
+    <string name="editor_every_n_hint">Contando a partir da data de início (%1$s).</string>
+    <string name="editor_weekly">Semanal</string>
+    <string name="editor_cycle_on">Dias de uso</string>
+    <string name="editor_cycle_off">Dias de pausa</string>
+    <string name="editor_cycle_hint">O ciclo começa na data de início (%1$s).</string>
+    <string name="editor_prn_hint">Sem lembretes: registre cada dose em Hoje quando tomar.</string>
+    <string name="editor_prn_max">Máximo diário</string>
+    <string name="editor_prn_max_none">Sem limite</string>
+    <string name="editor_prn_max_value">%1$d por dia</string>
+    <string name="editor_time_dialog">Horário da dose</string>
+    <string name="editor_time_dose_label">Quantidade neste horário</string>
+    <string name="editor_time_dose_hint">Mantenha a dose habitual ou altere só para este horário.</string>
+    <string name="editor_taper">Dose escalonada</string>
+    <string name="editor_taper_hint">Para tratamentos cuja dose diminui ou aumenta por datas (ex.: corticoides).</string>
+    <string name="editor_taper_add">Adicionar etapa</string>
+    <string name="editor_taper_step">A partir de %1$s</string>
+    <string name="editor_instructions">Instruções</string>
+    <string name="editor_other_instructions">Outras instruções</string>
+    <string name="editor_duration">Duração do tratamento</string>
+    <string name="editor_start">Início: %1$s</string>
+    <string name="editor_has_end">Tem data de término</string>
+    <string name="editor_end">Término: %1$s</string>
+    <string name="editor_date_error">A data de término é anterior ao início.</string>
+    <string name="editor_inventory">Estoque e preço</string>
+    <string name="editor_stock">Estoque atual em casa (%1$s)</string>
+    <string name="editor_units_box">Unidades por caixa</string>
+    <string name="editor_price_box">Preço por caixa</string>
+    <string name="editor_low_stock">Avisar quando durar</string>
+    <string name="editor_low_stock_value">%1$s ou menos</string>
+    <string name="editor_fewer_days">Menos dias</string>
+    <string name="editor_more_days">Mais dias</string>
+    <string name="editor_icon_color">Ícone e cor</string>
+    <string name="editor_icon_current">Ícone: %1$s</string>
+    <string name="editor_icon_auto">automático (%1$s)</string>
+    <string name="editor_notes">Observações (opcional)</string>
+    <string name="editor_notes_hint">Ex.: receitado pela Dra. Souza para a pressão</string>
+    <string name="editor_active">Tratamento ativo</string>
+    <string name="editor_active_hint">Desative para pausar sem apagar o histórico.</string>
+    <string name="editor_delete_title">Excluir %1$s?</string>
+    <string name="editor_delete_body">O histórico de doses será excluído. Se quiser só parar de tomar, desative Tratamento ativo para manter o histórico no relatório.</string>
+    <string-array name="instruction_presets">
+        <item>Com comida</item>
+        <item>Em jejum</item>
+        <item>Antes de dormir</item>
+        <item>Com bastante água</item>
+        <item>Não mastigar</item>
+    </string-array>
+</resources>

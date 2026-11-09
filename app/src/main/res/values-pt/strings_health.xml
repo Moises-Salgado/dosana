@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="health_title">Saúde</string>
+    <string name="health_subtitle">Sintomas, diário e medições</string>
+    <string name="health_tab_symptoms">Sintomas</string>
+    <string name="health_tab_journal">Diário</string>
+    <string name="health_tab_vitals">Medições</string>
+    <string name="health_last30">Últimos 30 dias</string>
+    <string name="health_add_symptom">Registrar sintoma</string>
+    <string name="health_add_measurement">Adicionar medição</string>
+    <string name="health_empty_symptoms_title">Nenhum sintoma registrado</string>
+    <string name="health_empty_symptoms_body">Se sentir algum incômodo depois de um remédio (dor de cabeça, náusea, tontura…), registre aqui com a intensidade. Aparecerá no relatório para o seu médico.</string>
+    <string name="health_patterns_title">Padrões detectados</string>
+    <string name="health_pattern_item">%1$s apareceu %2$d de %3$d vezes até %4$d h após %5$s</string>
+    <string name="health_patterns_note">Um padrão não prova a causa. Comente com seu médico; não suspenda um remédio por conta própria.</string>
+    <string name="health_patterns_locked">O Dosana Pro detecta sintomas que se repetem após um remédio.</string>
+    <string name="health_unlock">Ver Pro</string>
+    <string name="health_ongoing">Em andamento</string>
+    <string name="health_lasted">Durou %1$s</string>
+    <string name="health_it_ended">Já passou</string>
+    <string name="health_after_med">após %1$s</string>
+    <string name="health_relief">Ajudou: %1$s</string>
+    <string name="health_delete_title">Excluir este registro?</string>
+    <string name="health_delete_body">%1$s deixará de aparecer no relatório.</string>
+    <string name="symptom_sheet_title">Registrar sintoma</string>
+    <string name="symptom_what">O que você sentiu?</string>
+    <string name="symptom_label">Sintoma</string>
+    <string name="symptom_hint">Digite se não estiver na lista</string>
+    <string name="symptom_intensity">Intensidade: %1$d/10 · %2$s</string>
+    <string name="symptom_emergency_title">Se for intenso ou piorar, procure ajuda</string>
+    <string name="symptom_emergency_body">Com dificuldade para respirar, inchaço no rosto ou lábios, dor no peito ou desmaio, ligue para a emergência.</string>
+    <string name="symptom_call">Ligar %1$s</string>
+    <string name="symptom_report_isp">Notificar ao ISP (reação adversa)</string>
+    <string name="symptom_which_med">Depois de qual remédio?</string>
+    <string name="symptom_not_sure">Não tenho certeza</string>
+    <string name="symptom_when">Quando?</string>
+    <string name="symptom_now">Agora</string>
+    <string name="symptom_hours_ago">Há %1$d h</string>
+    <string name="symptom_still">Ainda continua?</string>
+    <string name="symptom_still_yes">Sim, continua</string>
+    <string name="symptom_lasted_q">Durou…</string>
+    <string name="symptom_area">Onde?</string>
+    <string name="symptom_relief">O que ajudou? (opcional)</string>
+    <string name="symptom_notes">Observações (opcional)</string>
+    <string name="symptom_notes_hint">Ex.: começou 30 min após o café da manhã</string>
+    <string name="symptom_photo">Adicionar foto</string>
+    <string name="symptom_photo_remove">Remover foto</string>
+    <string name="symptom_followup_note">Vamos perguntar em 3 horas se já passou.</string>
+    <string name="symptom_save">Salvar no diário</string>
+    <string name="journal_today">Como você está hoje?</string>
+    <string name="journal_mood">Humor</string>
+    <string name="journal_energy">Energia</string>
+    <string name="journal_sleep">Sono esta noite</string>
+    <string name="journal_pain">Dor: %1$d/10</string>
+    <string name="journal_note">Nota do dia (opcional)</string>
+    <string name="journal_saved">Salvo</string>
+    <string name="journal_trends">Últimos 14 dias</string>
+    <string name="journal_trend_up">Melhor que na semana anterior</string>
+    <string name="journal_trend_down">Pior que na semana anterior</string>
+    <string name="journal_trend_stable">Parecido com a semana anterior</string>
+    <string name="journal_trend_pain_up">Mais dor que na semana anterior</string>
+    <string name="journal_trend_pain_down">Menos dor que na semana anterior</string>
+    <string name="journal_no_data">Registre alguns dias para ver suas tendências.</string>
+    <string name="vitals_empty_title">Nenhuma medição ainda</string>
+    <string name="vitals_empty_body">Registre pressão, glicemia, peso, frequência cardíaca, temperatura ou oxigênio. O Dosana destaca valores fora das faixas habituais e os inclui no relatório.</string>
+    <string name="vitals_latest">Último: %1$s</string>
+    <plurals name="vitals_readings">
+        <item quantity="one">%1$d registro</item>
+        <item quantity="other">%1$d registros</item>
+        <item quantity="many">%1$d registros</item>
+    </plurals>
+    <string name="vitals_chart_locked">Gráficos e tendências com o Dosana Pro</string>
+    <string name="vitals_reference">Faixas de referência gerais para adultos. Seu médico define suas metas pessoais.</string>
+    <string name="vitals_critical_title">Este valor requer atenção</string>
+    <string name="vitals_critical_body">Se você se sentir mal ou o valor se repetir, procure seu médico ou a emergência.</string>
+    <string name="measure_sheet_title">Adicionar medição</string>
+    <string name="measure_type">Tipo</string>
+    <string name="measure_value">Valor (%1$s)</string>
+    <string name="measure_systolic">Sistólica</string>
+    <string name="measure_diastolic">Diastólica</string>
+    <string name="measure_context">Momento</string>
+    <string name="measure_note">Observação (opcional)</string>
+    <string name="measure_save">Salvar medição</string>
+    <string name="measure_delete">Excluir medição</string>
+    <string-array name="symptom_presets">
+        <item>Dor de cabeça</item>
+        <item>Náusea</item>
+        <item>Tontura</item>
+        <item>Sonolência</item>
+        <item>Insônia</item>
+        <item>Dor de estômago</item>
+        <item>Diarreia</item>
+        <item>Prisão de ventre</item>
+        <item>Cansaço</item>
+        <item>Boca seca</item>
+        <item>Coceira ou manchas</item>
+        <item>Tosse seca</item>
+        <item>Palpitações</item>
+        <item>Inchaço</item>
+        <item>Ansiedade</item>
+        <item>Dor muscular</item>
+    </string-array>
+    <string-array name="symptom_red_flags">
+        <item>falta de ar</item>
+        <item>dor no peito</item>
+        <item>desmaio</item>
+        <item>inchaço no rosto</item>
+        <item>lábios inchados</item>
+        <item>sangramento</item>
+        <item>convulsão</item>
+    </string-array>
+    <string-array name="body_areas">
+        <item>Cabeça</item>
+        <item>Estômago</item>
+        <item>Peito</item>
+        <item>Pele</item>
+        <item>Costas</item>
+        <item>Articulações</item>
+        <item>Garganta</item>
+        <item>Olhos</item>
+        <item>Corpo todo</item>
+    </string-array>
+</resources>

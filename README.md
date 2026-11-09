@@ -1,17 +1,32 @@
-# FarmaTrack
+# Dosana
 
-App Android para gestionar medicamentos, controlar tratamientos y seguir la salud del paciente: recordatorios a la hora exacta, inventario con alertas y gasto mensual, bitácora de efectos secundarios y reporte para el médico. Funciona sin internet.
+App Android para gestionar medicamentos, seguir tratamientos y la salud de una o varias personas: recordatorios a la hora exacta con re-avisos, horarios flexibles, historial, inventario con alertas y gasto mensual, registro de síntomas, diario y mediciones, y un reporte claro para el médico. En inglés, español y portugués. Antes se llamaba FarmaTrack.
 
 ## Funciones
 
 | Pestaña | Qué hace |
 |---|---|
-| **Hoy** | Tomas del día agrupadas en Mañana (05–12), Tarde (12–19) y Noche (19–05). Barra y porcentaje de adherencia, "Tomar" con un toque (con Deshacer), omitir, estado *Atrasada*, próxima toma y alertas de stock. |
-| **Pastillas** | Stock en casa, días que alcanza y fecha estimada de término, alerta configurable (p. ej. ≤ 7 días), precio y unidades por caja, gasto mensual proyectado, reponer con +1/+2/+3 cajas, cantidad personalizada o conteo exacto. |
-| **Efectos** | Diario de síntomas con severidad (Leve / Moderado / Severo), medicamento asociado, hora y notas. Resumen de los últimos 30 días. |
-| **Doctor** | Ficha clínica de 2, 4 u 8 semanas: tratamiento activo, adherencia global, semanal y por medicamento, efectos reportados y observaciones de stock. Se comparte por WhatsApp (directo al médico si registras su número), correo, copiar, PDF o cualquier app. |
+| **Hoy** | Franja semanal para revisar o completar días anteriores, tomas agrupadas en Mañana / Tarde / Noche, adherencia animada, "Tomar" con un toque (vibración y Deshacer), "Tomar todas", omitir, estados *Atrasada* y *Perdida*, medicamentos según necesidad (SOS) con máximo diario, alertas de stock y aviso si el teléfono puede bloquear los recordatorios. |
+| **Historial** | Calendario mensual con el cumplimiento de cada día, racha actual y edición de días pasados. |
+| **Pastillas** | Stock en casa, días que alcanza y fecha estimada de término, precio y unidades por caja, gasto mensual, reponer por cajas o conteo exacto. Los SOS estiman su consumo con el historial real. |
+| **Salud** | *Síntomas* con intensidad 0–10, zona del cuerpo, duración, alivio, foto y seguimiento a las 3 h para los moderados o severos; avisos de síntomas de alarma con números de emergencia del país (y enlace a farmacovigilancia del ISP en Chile). *Diario* de ánimo, energía, sueño y dolor. *Mediciones* de presión, glucosa, peso, temperatura, saturación y pulso con rangos de referencia y gráficos. *Patrones*: síntomas que aparecen tras una toma, tendencias y duración. |
+| **Doctor** | Ficha clínica del periodo que elijas (7 días a 1 año o fechas libres): tratamiento, adherencia y su evolución, SOS, síntomas, diario, mediciones, patrones y stock. Se comparte por WhatsApp, correo, texto o **PDF con gráficos**. |
 
-**Recordatorios:** una única alarma exacta (la próxima toma) que se recalcula al abrir la app, al editar el tratamiento, al registrar una toma y tras reiniciar o cambiar la hora del teléfono. La notificación trae **Tomada**, **Posponer 10 min** y **Omitir**; marcar "Tomada" descuenta el stock. Si Android no permite alarmas exactas, la app avisa y usa una alarma inexacta como respaldo.
+**Horarios:** todos los días, días de la semana, cada N días, ciclos (p. ej. 21 días sí y 7 no), según necesidad con máximo diario, dosis distinta por horario y reducción gradual por etapas (p. ej. corticoides).
+
+**Recordatorios fiables:** una alarma exacta para la próxima toma, re-aviso configurable (cada 5–30 min, hasta 3 veces), Tomada / Posponer / Omitir desde la notificación, aviso de prueba de punta a punta y una guía por marca (HONOR, Huawei, Xiaomi, Samsung, OPPO, vivo, OnePlus…) para que el ahorro de batería no los bloquee.
+
+**Cuidador:** varios perfiles (p. ej. "Mamá", "Papá"), cada uno con sus medicamentos, historial, salud y ficha; el aviso indica de quién es la toma.
+
+**Respaldo:** exportar e importar todos los datos en un archivo, opcionalmente cifrado con contraseña (AES-GCM, clave PBKDF2).
+
+**Widget:** progreso del día y las próximas tomas con botón para registrarlas.
+
+**Dosana Pro** (compra única por Google Play): perfiles de cuidador, patrones de salud, PDF con gráficos, respaldo cifrado y paletas extra. Lo demás es gratis y sin anuncios.
+
+**Personalización:** 19 íconos de pastillas (o el automático según la presentación) y color por medicamento, modo Sistema / Claro / Oscuro, 8 paletas más Material You, negro puro para OLED, idioma por app, unidades (mg/dL o mmol/L, kg o lb, °C o °F) y 15 monedas.
+
+**Todas las pantallas:** del teléfono más angosto con letra grande a tablets y plegables (riel lateral desde 600 dp), sin palabras partidas.
 
 ## Abrir y ejecutar
 
@@ -23,35 +38,42 @@ Desde la terminal (Git Bash):
 ```bash
 export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"
 ./gradlew installDebug          # instala en el dispositivo conectado
-./gradlew testDebugUnitTest     # 13 pruebas unitarias
+./gradlew testDebugUnitTest     # pruebas unitarias
+./gradlew bundleRelease         # AAB para Google Play (firmado si existe keystore.properties)
 ```
 
-Las salidas de build van a `%LOCALAPPDATA%\farmatrack-build` (clave `farmatrack.buildRoot` en `local.properties`) para que OneDrive no las sincronice.
+Las salidas de build van a `%LOCALAPPDATA%\dosana-build` (clave `dosana.buildRoot` en `local.properties`) para que OneDrive no las sincronice.
+
+**Firma para Google Play:** la llave de subida vive fuera del repositorio, en `%USERPROFILE%\.dosana\` (`dosana-upload.jks` + `keystore.properties`). Guarda una copia segura: sin ella no se pueden publicar actualizaciones (Google puede restablecerla, pero toma días). La guía de publicación está en [docs/play-store/release-checklist.md](docs/play-store/release-checklist.md).
 
 ## Privacidad
 
-Todos los datos de salud viven solo en el teléfono (Room/SQLite y DataStore). La app no tiene permiso de internet: la información sale del teléfono únicamente cuando tú compartes el reporte por WhatsApp, correo u otra app. La app registra y calcula; no reemplaza la indicación médica.
+Los datos de salud viven solo en el teléfono (Room/SQLite y DataStore). Dosana no tiene servidores, cuentas, anuncios ni analítica, y su código nunca usa la red: la información sale únicamente cuando compartes el reporte o exportas un respaldo. Los permisos INTERNET y ACCESS_NETWORK_STATE los agrega la biblioteca de facturación de Google Play para procesar la compra de Pro. Política completa en [docs/play-store/privacy-policy.md](docs/play-store/privacy-policy.md). La app registra y calcula; no reemplaza la indicación médica.
 
 ## Arquitectura
 
 ```
-app/src/main/kotlin/com/farmatrack/app/
-  FarmaTrackApp.kt, AppContainer.kt   arranque e inyección de dependencias manual
-  domain/        lógica pura y probada: horarios, stock, adherencia, formatos, reporte
-  data/db/       Room: Medication, DoseLog, SideEffect
-  data/          TreatmentService (tomas y stock en transacción), SampleData
-  data/prefs/    DataStore: perfil del paciente, moneda y tema
-  notifications/ ReminderScheduler (AlarmManager), Notifier, receivers
-  ui/            Compose + Material 3: today, pills, medication, effects, doctor, settings
+app/src/main/kotlin/com/dosana/app/
+  DosanaApp.kt, AppContainer.kt   arranque e inyección de dependencias manual
+  domain/        lógica pura y probada: horarios, re-avisos, stock, adherencia, salud, formatos, reporte, textos
+  data/db/       Room: Profile, Medication, DoseLog, SideEffect, CheckIn, Measurement
+  data/          TreatmentService, ProfileService, HealthService, BackupService/Codec, SampleData
+  data/prefs/    DataStore: perfil activo, recordatorios, tema, unidades, moneda
+  billing/       ProRepository (Google Play Billing, producto dosana_pro)
+  notifications/ ReminderScheduler (AlarmManager), Notifier, receptores
+  widget/        widget Glance
+  ui/            Compose + Material 3: today, history, pills, medication, health, doctor, settings,
+                 reminders (guía de batería), profiles, pro, onboarding
 ```
 
-- **Stack:** Kotlin 2.4 · AGP 9.3 · Gradle 9.8 · Jetpack Compose + Material 3 (con opción Material You) · Navigation con rutas tipadas · Room + KSP · DataStore.
-- **Base de datos:** versión 2. La migración 1→2 borra la tabla del antiguo chat con IA y conserva medicamentos, tomas y efectos.
-- **Dinero:** los precios se guardan en centésimas, sea cual sea la moneda; cambiar la moneda en Ajustes no altera los montos.
-- **Datos de ejemplo:** en builds de depuración, *Ajustes → Datos → Cargar datos de ejemplo* (precios ilustrativos).
+- **Stack:** Kotlin 2.4 · AGP 9.3 · Gradle 9.8 · Compose + Material 3 · Navigation con rutas tipadas · Room + KSP · DataStore · MaterialKolor · Glance · Play Billing 8 · kotlinx-serialization.
+- **Base de datos:** versión 4. 1→2 borra la tabla del antiguo chat con IA; 2→3 agrega el ícono; 3→4 agrega perfiles, horarios flexibles, síntomas 2.0, diario y mediciones. Todas conservan los datos.
+- **Textos:** `res/values*/strings_<pantalla>.xml` (inglés por defecto, `-es`, `-pt`); los del dominio y el reporte, en `domain/Labels.kt` y `Report.kt`.
+- **Release:** R8 + reducción de recursos (APK de ~3,7 MB). CI en `.github/workflows/ci.yml`.
+- **Datos de ejemplo:** en builds de depuración, *Ajustes → Datos → Cargar datos de ejemplo*.
 
 ## Pendientes sugeridos
 
-- Pasar los textos a `strings.xml` si se quiere traducir la app.
-- Activar R8 en el build release (hoy se compila sin minificar) y probarlo en un dispositivo.
-- Widget de pantalla de inicio con la próxima toma, y exportación o respaldo cifrado de los datos.
+- Pruebas instrumentadas de migración de Room y de la UI en dispositivo.
+- Versión para Wear OS y recordatorios en el reloj.
+- Foto de la caja como ícono del medicamento.

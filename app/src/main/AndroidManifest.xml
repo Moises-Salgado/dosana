@@ -2,11 +2,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Recordatorios de tomas. La app no usa internet. -->
+    <!-- Recordatorios de tomas. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!--
+      INTERNET y ACCESS_NETWORK_STATE los agrega Google Play Billing (diagnóstico de compras de Google).
+      El código de Dosana nunca usa la red: los datos de salud no salen del teléfono.
+      WorkManager (widget) trae FOREGROUND_SERVICE, que no usamos: se quita para no declarar servicios en primer plano.
+    -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
 
     <!-- Compartir el reporte: WhatsApp (wa.me), correo y cualquier app. -->
     <queries>
@@ -27,7 +33,7 @@
     </queries>
 
     <application
-        android:name=".FarmaTrackApp"
+        android:name=".DosanaApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -35,7 +41,8 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
-        android:theme="@style/Theme.FarmaTrack"
+        android:theme="@style/Theme.Dosana"
+        android:localeConfig="@xml/locales_config"
         tools:targetApi="37">
 
         <activity
@@ -58,6 +65,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".notifications.SymptomFollowUpReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".notifications.SystemEventsReceiver"
             android:exported="true"
             tools:ignore="ExportedReceiver">
@@ -69,6 +80,18 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".widget.DosanaWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/dosana_widget_info" />
         </receiver>
 
         <provider

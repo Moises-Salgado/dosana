@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_today">Hoje</string>
+    <string name="nav_pills">Remédios</string>
+    <string name="nav_health">Saúde</string>
+    <string name="nav_doctor">Médico</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_save">Salvar</string>
+    <string name="action_delete">Excluir</string>
+    <string name="action_ok">OK</string>
+    <string name="action_back">Voltar</string>
+    <string name="action_more">Mais opções</string>
+    <string name="action_undo">Desfazer</string>
+    <string name="action_close">Fechar</string>
+    <string name="action_apply">Aplicar</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_add">Adicionar</string>
+    <string name="action_done">Pronto</string>
+    <string name="action_next">Próximo</string>
+    <string name="action_skip_step">Pular</string>
+    <string name="action_settings">Ajustes</string>
+    <string name="action_allow">Permitir</string>
+    <string name="action_enable">Ativar</string>
+    <string name="action_complete">Completar</string>
+    <string name="profile_switch_title">De quem você cuida?</string>
+    <string name="profile_add">Adicionar pessoa</string>
+    <string name="profile_manage">Gerenciar perfis</string>
+    <string name="profile_default_name">Eu</string>
+    <string name="profile_name_label">Nome</string>
+    <string name="profile_new_title">Nova pessoa</string>
+    <string name="profile_switch_desc">Trocar de perfil</string>
+    <string name="profiles_title">Perfis</string>
+    <string name="profiles_subtitle">Cada pessoa tem seus próprios remédios, sintomas, medições e relatório. Os lembretes tocam para todos.</string>
+    <string name="profiles_delete_title">Excluir %1$s?</string>
+    <string name="profiles_delete_body">Todos os remédios, histórico, sintomas e medições serão excluídos. Não é possível desfazer.</string>
+    <string name="profiles_active">Ativo</string>
+    <string name="profiles_switch">Trocar para este perfil</string>
+    <string name="pro_badge">PRO</string>
+    <string name="disclaimer_short">O Dosana registra e calcula; não substitui a orientação do seu médico.</string>
+    <string name="date_today">Hoje</string>
+</resources>

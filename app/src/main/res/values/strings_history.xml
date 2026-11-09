@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">History</string>
+    <string name="history_month_summary">%1$d %% this month</string>
+    <string name="history_month_doses">%1$d of %2$d doses logged</string>
+    <string name="history_no_data">No scheduled doses this month</string>
+    <string name="history_streak">Current streak: %1$s</string>
+    <string name="history_streak_none">Complete a full day of doses to start a streak</string>
+    <string name="history_legend_full">All taken</string>
+    <string name="history_legend_partial">Some</string>
+    <string name="history_legend_none">None</string>
+    <string name="history_hint">Tap a day to see or log its doses.</string>
+    <string name="history_prev">Previous month</string>
+    <string name="history_next">Next month</string>
+</resources>

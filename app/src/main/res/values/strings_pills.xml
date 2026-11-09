@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pills_title">Medications</string>
+    <string name="pills_subtitle">Stock at home and monthly spending</string>
+    <string name="pills_add">Add</string>
+    <string name="pills_empty_title">No medications yet</string>
+    <string name="pills_empty_body">Record how many pills you have at home and the price per box: we\'ll calculate how many days they last and how much you spend each month.</string>
+    <string name="pills_monthly_title">Estimated monthly spending</string>
+    <plurals name="pills_active_count">
+        <item quantity="one">%1$d active medication</item>
+        <item quantity="other">%1$d active medications</item>
+    </plurals>
+    <string name="pills_unpriced">%1$d without a price</string>
+    <string name="pills_low_count">%1$d running low</string>
+    <string name="pills_at_home">%1$s at home</string>
+    <string name="pills_suspended">Paused</string>
+    <string name="pills_out">Not enough for the next dose</string>
+    <string name="pills_no_schedule">No schedule: duration isn\'t calculated</string>
+    <string name="pills_as_needed_no_use">As needed: no recent doses to estimate duration</string>
+    <string name="pills_paused_line">Treatment paused</string>
+    <string name="pills_lasts">Lasts %1$s · until %2$s</string>
+    <string name="pills_lasts_estimated">Lasts about %1$s at your recent pace</string>
+    <string name="pills_per_month">%1$s a month</string>
+    <string name="pills_add_price">Add price and units per box</string>
+    <plurals name="pills_boxes_month">
+        <item quantity="one">%1$s box/month · %2$s</item>
+        <item quantity="other">%1$s boxes/month · %2$s</item>
+    </plurals>
+    <string name="pills_restock">Restock</string>
+    <string name="refill_title">Restock %1$s</string>
+    <string name="refill_now">You have %1$s now</string>
+    <string name="refill_bought">I bought…</string>
+    <plurals name="refill_boxes">
+        <item quantity="one">+%1$d box (%2$d)</item>
+        <item quantity="other">+%1$d boxes (%2$d)</item>
+    </plurals>
+    <string name="refill_tip">Tip: record the units per box when editing the medication to restock with one tap.</string>
+    <string name="refill_custom">Custom amount</string>
+    <string name="refill_add_units">Add %1$s</string>
+    <string name="refill_add_action">Add</string>
+    <string name="refill_exact">Correct stock (actual count)</string>
+    <string name="refill_exact_label">I have exactly</string>
+</resources>

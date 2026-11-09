@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -5,22 +7,43 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// Llave de subida a Google Play. Se busca primero en keystore.properties (raíz del proyecto,
+// ignorado por git) y si no en ~/.dosana/keystore.properties, fuera de la carpeta sincronizada.
+// Claves: storeFile, storePassword, keyAlias, keyPassword. Sin ese archivo el release sale sin firmar.
+val signingProps =
+    listOf(rootProject.file("keystore.properties"), File(System.getProperty("user.home"), ".dosana/keystore.properties"))
+        .firstOrNull { it.isFile }
+        ?.let { file -> Properties().apply { file.inputStream().use(::load) } }
+
 android {
-    namespace = "com.farmatrack.app"
+    namespace = "com.dosana.app"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.farmatrack.app"
+        applicationId = "com.dosana.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "2.0.0"
+    }
+
+    signingConfigs {
+        if (signingProps != null) {
+            create("upload") {
+                storeFile = file(signingProps.getProperty("storeFile"))
+                storePassword = signingProps.getProperty("storePassword")
+                keyAlias = signingProps.getProperty("keyAlias")
+                keyPassword = signingProps.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfigs.findByName("upload")?.let { signingConfig = it }
         }
     }
 
@@ -57,6 +80,11 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.materialkolor)
+    implementation(libs.billing.ktx)
+    implementation(libs.glance.appwidget)
+    implementation(libs.glance.material3)
+    implementation(libs.kotlinx.serialization.json)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     implementation(libs.androidx.room.runtime)

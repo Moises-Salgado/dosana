@@ -14,3 +14,4 @@ local.properties
 # Llaves de firma: nunca al repositorio.
 *.jks
 *.keystore
+keystore.properties

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_history">History</string>
+    <string name="adherence_today">Today\'s adherence</string>
+    <string name="adherence_day">Adherence</string>
+    <string name="adherence_doses">%1$d of %2$d doses</string>
+    <string name="adherence_none">no doses</string>
+    <string name="msg_complete">You completed all of today\'s doses!</string>
+    <string name="msg_next">Next: %1$s at %2$s</string>
+    <string name="msg_late">You have late doses to log.</string>
+    <string name="msg_rest">Rest: no doses scheduled today.</string>
+    <string name="msg_past_complete">Every dose of this day was logged.</string>
+    <plurals name="msg_past_missing">
+        <item quantity="one">%1$d dose not logged. You can still log it.</item>
+        <item quantity="other">%1$d doses not logged. You can still log them.</item>
+    </plurals>
+    <string name="msg_future">You can see what\'s scheduled, but doses are logged on the day.</string>
+    <string name="notice_notifications_title">Turn on notifications</string>
+    <string name="notice_notifications_body">Without them we can\'t remind you at each dose time.</string>
+    <string name="notice_exact_title">Allow exact alarms</string>
+    <string name="notice_exact_body">So the reminder rings right on time, not minutes later.</string>
+    <string name="notice_reliable_title">Make reminders reliable on your %1$s</string>
+    <string name="notice_reliable_body">Some phones close apps in the background. It takes a minute to fix.</string>
+    <string name="notice_reliable_action">Check</string>
+    <string name="stock_out_title">You ran out of stock</string>
+    <string name="stock_low_title">Running low</string>
+    <string name="stock_item_out">%1$s: no doses left</string>
+    <string name="action_restock">Restock</string>
+    <string name="empty_title">Your day starts here</string>
+    <string name="empty_body">Add your medications with their schedules and Dosana will organize your morning, afternoon and night doses and remind you at the exact time.</string>
+    <string name="action_add_medication">Add medication</string>
+    <string name="no_doses_title">No doses this day</string>
+    <string name="no_doses_body">None of your active medications is scheduled for this day.</string>
+    <string name="section_count">%1$d of %2$d</string>
+    <string name="take_all">Take all</string>
+    <string name="take">Take</string>
+    <string name="log_dose">Log</string>
+    <string name="state_taken">Taken %1$s</string>
+    <string name="state_skipped">Skipped</string>
+    <string name="state_late">Late</string>
+    <string name="state_missed">Not logged</string>
+    <string name="menu_undo">Undo</string>
+    <string name="menu_take">Mark as taken</string>
+    <string name="menu_skip">Skip this dose</string>
+    <string name="snack_taken_one">%1$s: dose logged</string>
+    <string name="snack_taken_many">%1$d doses logged</string>
+    <string name="prn_title">As needed</string>
+    <string name="prn_count">%1$d today</string>
+    <string name="prn_count_max">%1$d of %2$d today</string>
+    <string name="prn_last">Last: %1$s</string>
+    <string name="prn_never">Not taken today</string>
+    <string name="prn_log">Log dose</string>
+    <string name="prn_max_title">Daily maximum reached</string>
+    <plurals name="prn_max_body">
+        <item quantity="one">You\'ve already taken it %1$d time today (maximum %2$d). Check with your doctor before taking more.</item>
+        <item quantity="other">You\'ve already taken it %1$d times today (maximum %2$d). Check with your doctor before taking more.</item>
+    </plurals>
+    <string name="prn_max_log_anyway">Log anyway</string>
+    <string name="prn_logged">%1$s logged at %2$s</string>
+    <string name="back_to_today">Back to today</string>
+</resources>

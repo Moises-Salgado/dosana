@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notif_channel_doses">Recordatorios de tomas</string>
+    <string name="notif_channel_doses_desc">Avisos a la hora exacta de cada medicamento</string>
+    <string name="notif_channel_stock">Stock por agotarse</string>
+    <string name="notif_channel_stock_desc">Cuando un medicamento está por acabarse</string>
+    <string name="notif_channel_followup">Seguimiento de síntomas</string>
+    <string name="notif_channel_followup_desc">Pregunta si un síntoma sigue</string>
+    <string name="notif_dose_body">Es hora de tomar %1$s.</string>
+    <string name="notif_dose_repeat">Recordatorio: aún no registras esta toma.</string>
+    <string name="notif_for_profile">Para %1$s</string>
+    <string name="action_taken">Tomada</string>
+    <string name="action_snooze">Posponer 10 min</string>
+    <string name="action_skip">Omitir</string>
+    <string name="notif_stock_title">%1$s está por agotarse</string>
+    <string name="notif_stock_out">Ya no te quedan dosis completas. Repón tu stock para no interrumpir el tratamiento.</string>
+    <plurals name="notif_stock_low">
+        <item quantity="one">Te quedan %1$s: alcanza para %2$d día. Considera comprar pronto.</item>
+        <item quantity="other">Te quedan %1$s: alcanza para %2$d días. Considera comprar pronto.</item>
+        <item quantity="many">Te quedan %1$s: alcanza para %2$d días. Considera comprar pronto.</item>
+    </plurals>
+    <string name="notif_test_title">Así se verán tus recordatorios</string>
+    <string name="notif_test_body">Dosana te avisará a la hora exacta de cada toma.</string>
+    <string name="notif_alarm_test_title">Prueba de alarma superada ✓</string>
+    <string name="notif_alarm_test_body">Este aviso llegó por el mismo camino que tus tomas. Si llegó a tiempo, tu teléfono no está bloqueando Dosana.</string>
+    <string name="notif_followup_title">¿Sigue? %1$s</string>
+    <string name="notif_followup_body">Registrar cuándo termina ayuda a tu médico a entenderlo.</string>
+    <string name="action_followup_ended">Ya pasó</string>
+    <string name="action_followup_ongoing">Sigue</string>
+</resources>

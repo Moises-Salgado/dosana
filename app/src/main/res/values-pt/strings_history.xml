@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">Histórico</string>
+    <string name="history_month_summary">%1$d %% este mês</string>
+    <string name="history_month_doses">%1$d de %2$d doses registradas</string>
+    <string name="history_no_data">Sem doses programadas neste mês</string>
+    <string name="history_streak">Sequência atual: %1$s</string>
+    <string name="history_streak_none">Complete um dia com todas as doses para começar uma sequência</string>
+    <string name="history_legend_full">Todas</string>
+    <string name="history_legend_partial">Algumas</string>
+    <string name="history_legend_none">Nenhuma</string>
+    <string name="history_hint">Toque em um dia para ver ou registrar as doses.</string>
+    <string name="history_prev">Mês anterior</string>
+    <string name="history_next">Próximo mês</string>
+</resources>

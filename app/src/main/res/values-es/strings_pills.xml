@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pills_title">Pastillas</string>
+    <string name="pills_subtitle">Inventario en casa y gasto mensual</string>
+    <string name="pills_add">Agregar</string>
+    <string name="pills_empty_title">Sin medicamentos aún</string>
+    <string name="pills_empty_body">Registra cuántas pastillas tienes en casa y el precio por caja: calcularemos para cuántos días te alcanzan y cuánto gastas al mes.</string>
+    <string name="pills_monthly_title">Gasto mensual estimado</string>
+    <plurals name="pills_active_count">
+        <item quantity="one">%1$d medicamento activo</item>
+        <item quantity="other">%1$d medicamentos activos</item>
+        <item quantity="many">%1$d medicamentos activos</item>
+    </plurals>
+    <string name="pills_unpriced">%1$d sin precio registrado</string>
+    <string name="pills_low_count">%1$d por agotarse</string>
+    <string name="pills_at_home">%1$s en casa</string>
+    <string name="pills_suspended">Suspendido</string>
+    <string name="pills_out">Sin stock para la próxima toma</string>
+    <string name="pills_no_schedule">Sin horario: no se calcula duración</string>
+    <string name="pills_as_needed_no_use">Según necesidad: sin tomas recientes para estimar duración</string>
+    <string name="pills_paused_line">Tratamiento suspendido</string>
+    <string name="pills_lasts">Alcanza para %1$s · hasta el %2$s</string>
+    <string name="pills_lasts_estimated">Alcanza para unos %1$s a tu ritmo reciente</string>
+    <string name="pills_per_month">%1$s al mes</string>
+    <string name="pills_add_price">Agrega precio y unidades por caja</string>
+    <plurals name="pills_boxes_month">
+        <item quantity="one">%1$s caja/mes · %2$s</item>
+        <item quantity="other">%1$s cajas/mes · %2$s</item>
+        <item quantity="many">%1$s cajas/mes · %2$s</item>
+    </plurals>
+    <string name="pills_restock">Reponer</string>
+    <string name="refill_title">Reponer %1$s</string>
+    <string name="refill_now">Ahora tienes %1$s</string>
+    <string name="refill_bought">Compré…</string>
+    <plurals name="refill_boxes">
+        <item quantity="one">+%1$d caja (%2$d)</item>
+        <item quantity="other">+%1$d cajas (%2$d)</item>
+        <item quantity="many">+%1$d cajas (%2$d)</item>
+    </plurals>
+    <string name="refill_tip">Tip: registra las unidades por caja al editar el medicamento para reponer con un toque.</string>
+    <string name="refill_custom">Cantidad personalizada</string>
+    <string name="refill_add_units">Agregar %1$s</string>
+    <string name="refill_add_action">Sumar</string>
+    <string name="refill_exact">Corregir stock (conteo real)</string>
+    <string name="refill_exact_label">Tengo exactamente</string>
+</resources>

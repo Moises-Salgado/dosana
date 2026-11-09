@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_history">Histórico</string>
+    <string name="adherence_today">Adesão de hoje</string>
+    <string name="adherence_day">Adesão</string>
+    <string name="adherence_doses">%1$d de %2$d doses</string>
+    <string name="adherence_none">sem doses</string>
+    <string name="msg_complete">Você completou todas as doses de hoje!</string>
+    <string name="msg_next">Próxima: %1$s às %2$s</string>
+    <string name="msg_late">Você tem doses atrasadas para registrar.</string>
+    <string name="msg_rest">Descanse: hoje não há doses programadas.</string>
+    <string name="msg_past_complete">Todas as doses deste dia foram registradas.</string>
+    <plurals name="msg_past_missing">
+        <item quantity="one">%1$d dose sem registro. Você ainda pode registrá-la.</item>
+        <item quantity="other">%1$d doses sem registro. Você ainda pode registrá-las.</item>
+        <item quantity="many">%1$d doses sem registro. Você ainda pode registrá-las.</item>
+    </plurals>
+    <string name="msg_future">Você pode ver o que está programado; as doses são registradas no dia.</string>
+    <string name="notice_notifications_title">Ative as notificações</string>
+    <string name="notice_notifications_body">Sem elas não podemos avisar no horário de cada dose.</string>
+    <string name="notice_exact_title">Permita alarmes exatos</string>
+    <string name="notice_exact_body">Assim o aviso toca na hora certa, e não minutos depois.</string>
+    <string name="notice_reliable_title">Garanta os lembretes no seu %1$s</string>
+    <string name="notice_reliable_body">Alguns celulares fecham apps em segundo plano. Leva um minuto para ajustar.</string>
+    <string name="notice_reliable_action">Verificar</string>
+    <string name="stock_out_title">Você ficou sem estoque</string>
+    <string name="stock_low_title">Estoque acabando</string>
+    <string name="stock_item_out">%1$s: sem doses</string>
+    <string name="action_restock">Repor</string>
+    <string name="empty_title">Seu dia começa aqui</string>
+    <string name="empty_body">Adicione seus remédios com os horários e o Dosana organizará suas doses da manhã, tarde e noite e avisará no horário exato.</string>
+    <string name="action_add_medication">Adicionar remédio</string>
+    <string name="no_doses_title">Sem doses neste dia</string>
+    <string name="no_doses_body">Nenhum remédio ativo está programado para este dia.</string>
+    <string name="section_count">%1$d de %2$d</string>
+    <string name="take_all">Tomar todas</string>
+    <string name="take">Tomar</string>
+    <string name="log_dose">Registrar</string>
+    <string name="state_taken">Tomada %1$s</string>
+    <string name="state_skipped">Pulada</string>
+    <string name="state_late">Atrasada</string>
+    <string name="state_missed">Não registrada</string>
+    <string name="menu_undo">Desfazer registro</string>
+    <string name="menu_take">Marcar como tomada</string>
+    <string name="menu_skip">Pular esta dose</string>
+    <string name="snack_taken_one">%1$s: dose registrada</string>
+    <string name="snack_taken_many">%1$d doses registradas</string>
+    <string name="prn_title">Se necessário</string>
+    <string name="prn_count">%1$d hoje</string>
+    <string name="prn_count_max">%1$d de %2$d hoje</string>
+    <string name="prn_last">Última: %1$s</string>
+    <string name="prn_never">Nenhuma hoje</string>
+    <string name="prn_log">Registrar dose</string>
+    <string name="prn_max_title">Máximo diário atingido</string>
+    <plurals name="prn_max_body">
+        <item quantity="one">Hoje você já tomou %1$d vez (máximo %2$d). Consulte seu médico antes de tomar mais.</item>
+        <item quantity="other">Hoje você já tomou %1$d vezes (máximo %2$d). Consulte seu médico antes de tomar mais.</item>
+        <item quantity="many">Hoje você já tomou %1$d vezes (máximo %2$d). Consulte seu médico antes de tomar mais.</item>
+    </plurals>
+    <string name="prn_max_log_anyway">Registrar mesmo assim</string>
+    <string name="prn_logged">%1$s registrado às %2$s</string>
+    <string name="back_to_today">Voltar para hoje</string>
+</resources>

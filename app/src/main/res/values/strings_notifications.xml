@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notif_channel_doses">Medication reminders</string>
+    <string name="notif_channel_doses_desc">Alerts at the exact time of each medication</string>
+    <string name="notif_channel_stock">Running low</string>
+    <string name="notif_channel_stock_desc">When a medication is about to run out</string>
+    <string name="notif_channel_followup">Symptom follow-up</string>
+    <string name="notif_channel_followup_desc">Asks whether a symptom is still going on</string>
+    <string name="notif_dose_body">Time to take %1$s.</string>
+    <string name="notif_dose_repeat">Reminder: you haven\'t logged this dose yet.</string>
+    <string name="notif_for_profile">For %1$s</string>
+    <string name="action_taken">Taken</string>
+    <string name="action_snooze">Snooze 10 min</string>
+    <string name="action_skip">Skip</string>
+    <string name="notif_stock_title">%1$s is running low</string>
+    <string name="notif_stock_out">No full doses left. Restock so you don\'t interrupt your treatment.</string>
+    <plurals name="notif_stock_low">
+        <item quantity="one">You have %1$s left: enough for %2$d day. Consider buying soon.</item>
+        <item quantity="other">You have %1$s left: enough for %2$d days. Consider buying soon.</item>
+    </plurals>
+    <string name="notif_test_title">This is how your reminders will look</string>
+    <string name="notif_test_body">Dosana will remind you at the exact time of each dose.</string>
+    <string name="notif_alarm_test_title">Alarm test passed ✓</string>
+    <string name="notif_alarm_test_body">This reminder came through the same path as your doses. If it arrived on time, your phone isn\'t blocking Dosana.</string>
+    <string name="notif_followup_title">Still going on: %1$s?</string>
+    <string name="notif_followup_body">Logging when it ends helps your doctor understand it.</string>
+    <string name="action_followup_ended">It\'s gone</string>
+    <string name="action_followup_ongoing">Still going</string>
+</resources>

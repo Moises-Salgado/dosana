@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">Historial</string>
+    <string name="history_month_summary">%1$d %% este mes</string>
+    <string name="history_month_doses">%1$d de %2$d tomas registradas</string>
+    <string name="history_no_data">Sin tomas programadas este mes</string>
+    <string name="history_streak">Racha actual: %1$s</string>
+    <string name="history_streak_none">Completa un día con todas tus tomas para empezar una racha</string>
+    <string name="history_legend_full">Todas</string>
+    <string name="history_legend_partial">Algunas</string>
+    <string name="history_legend_none">Ninguna</string>
+    <string name="history_hint">Toca un día para ver o registrar sus tomas.</string>
+    <string name="history_prev">Mes anterior</string>
+    <string name="history_next">Mes siguiente</string>
+</resources>

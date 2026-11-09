@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="health_title">Health</string>
+    <string name="health_subtitle">Symptoms, journal and measurements</string>
+    <string name="health_tab_symptoms">Symptoms</string>
+    <string name="health_tab_journal">Journal</string>
+    <string name="health_tab_vitals">Vitals</string>
+    <string name="health_last30">Last 30 days</string>
+    <string name="health_add_symptom">Log symptom</string>
+    <string name="health_add_measurement">Add measurement</string>
+    <string name="health_empty_symptoms_title">No symptoms logged</string>
+    <string name="health_empty_symptoms_body">If you feel unwell after a medication (headache, nausea, dizziness…), log it here with its intensity. It will appear in your doctor’s report.</string>
+    <string name="health_patterns_title">Patterns found</string>
+    <string name="health_pattern_item">%1$s appeared %2$d of %3$d times within %4$d h after %5$s</string>
+    <string name="health_patterns_note">A pattern isn’t proof of cause. Mention it to your doctor; don’t stop a medication on your own.</string>
+    <string name="health_patterns_locked">Dosana Pro finds symptoms that repeat after a medication.</string>
+    <string name="health_unlock">See Pro</string>
+    <string name="health_ongoing">Ongoing</string>
+    <string name="health_lasted">Lasted %1$s</string>
+    <string name="health_it_ended">It’s gone</string>
+    <string name="health_after_med">after %1$s</string>
+    <string name="health_relief">Helped: %1$s</string>
+    <string name="health_delete_title">Delete this entry?</string>
+    <string name="health_delete_body">%1$s will no longer appear in the report.</string>
+    <string name="symptom_sheet_title">Log symptom</string>
+    <string name="symptom_what">What did you feel?</string>
+    <string name="symptom_label">Symptom</string>
+    <string name="symptom_hint">Type it if it’s not on the list</string>
+    <string name="symptom_intensity">Intensity: %1$d/10 · %2$s</string>
+    <string name="symptom_emergency_title">If it’s intense or getting worse, get help</string>
+    <string name="symptom_emergency_body">With trouble breathing, swelling of the face or lips, chest pain or fainting, call emergency services.</string>
+    <string name="symptom_call">Call %1$s</string>
+    <string name="symptom_report_isp">Report it to the ISP (adverse reaction)</string>
+    <string name="symptom_which_med">After which medication?</string>
+    <string name="symptom_not_sure">Not sure</string>
+    <string name="symptom_when">When?</string>
+    <string name="symptom_now">Now</string>
+    <string name="symptom_hours_ago">%1$d h ago</string>
+    <string name="symptom_still">Is it still going on?</string>
+    <string name="symptom_still_yes">Yes, it continues</string>
+    <string name="symptom_lasted_q">It lasted…</string>
+    <string name="symptom_area">Where?</string>
+    <string name="symptom_relief">What helped? (optional)</string>
+    <string name="symptom_notes">Notes (optional)</string>
+    <string name="symptom_notes_hint">E.g.: started 30 min after breakfast</string>
+    <string name="symptom_photo">Add photo</string>
+    <string name="symptom_photo_remove">Remove photo</string>
+    <string name="symptom_followup_note">We’ll ask in 3 hours whether it’s gone.</string>
+    <string name="symptom_save">Save to journal</string>
+    <string name="journal_today">How do you feel today?</string>
+    <string name="journal_mood">Mood</string>
+    <string name="journal_energy">Energy</string>
+    <string name="journal_sleep">Sleep last night</string>
+    <string name="journal_pain">Pain: %1$d/10</string>
+    <string name="journal_note">Note for today (optional)</string>
+    <string name="journal_saved">Saved</string>
+    <string name="journal_trends">Last 14 days</string>
+    <string name="journal_trend_up">Better than the week before</string>
+    <string name="journal_trend_down">Worse than the week before</string>
+    <string name="journal_trend_stable">Similar to the week before</string>
+    <string name="journal_trend_pain_up">More pain than the week before</string>
+    <string name="journal_trend_pain_down">Less pain than the week before</string>
+    <string name="journal_no_data">Log a few days to see your trends.</string>
+    <string name="vitals_empty_title">No measurements yet</string>
+    <string name="vitals_empty_body">Record blood pressure, glucose, weight, heart rate, temperature or oxygen. Dosana flags values outside common ranges and adds them to the report.</string>
+    <string name="vitals_latest">Latest: %1$s</string>
+    <plurals name="vitals_readings">
+        <item quantity="one">%1$d reading</item>
+        <item quantity="other">%1$d readings</item>
+    </plurals>
+    <string name="vitals_chart_locked">Charts and trends with Dosana Pro</string>
+    <string name="vitals_reference">General adult reference ranges. Your doctor sets your personal targets.</string>
+    <string name="vitals_critical_title">This value needs attention</string>
+    <string name="vitals_critical_body">If you feel unwell or the value repeats, contact your doctor or emergency services.</string>
+    <string name="measure_sheet_title">Add measurement</string>
+    <string name="measure_type">Type</string>
+    <string name="measure_value">Value (%1$s)</string>
+    <string name="measure_systolic">Systolic</string>
+    <string name="measure_diastolic">Diastolic</string>
+    <string name="measure_context">Context</string>
+    <string name="measure_note">Note (optional)</string>
+    <string name="measure_save">Save measurement</string>
+    <string name="measure_delete">Delete measurement</string>
+    <string-array name="symptom_presets">
+        <item>Headache</item>
+        <item>Nausea</item>
+        <item>Dizziness</item>
+        <item>Drowsiness</item>
+        <item>Insomnia</item>
+        <item>Stomach ache</item>
+        <item>Diarrhea</item>
+        <item>Constipation</item>
+        <item>Fatigue</item>
+        <item>Dry mouth</item>
+        <item>Itching or rash</item>
+        <item>Dry cough</item>
+        <item>Palpitations</item>
+        <item>Swelling</item>
+        <item>Anxiety</item>
+        <item>Muscle pain</item>
+    </string-array>
+    <string-array name="symptom_red_flags">
+        <item>trouble breathing</item>
+        <item>chest pain</item>
+        <item>fainting</item>
+        <item>swelling of the face</item>
+        <item>swollen lips</item>
+        <item>bleeding</item>
+        <item>seizure</item>
+    </string-array>
+    <string-array name="body_areas">
+        <item>Head</item>
+        <item>Stomach</item>
+        <item>Chest</item>
+        <item>Skin</item>
+        <item>Back</item>
+        <item>Joints</item>
+        <item>Throat</item>
+        <item>Eyes</item>
+        <item>Whole body</item>
+    </string-array>
+</resources>

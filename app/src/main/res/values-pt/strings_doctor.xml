@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="doctor_title">Relatório médico</string>
+    <string name="doctor_subtitle">Ficha clínica pronta para sua consulta</string>
+    <string name="period_title">Período do relatório · %1$s</string>
+    <string name="period_7">7 dias</string>
+    <string name="period_14">2 semanas</string>
+    <string name="period_30">1 mês</string>
+    <string name="period_90">3 meses</string>
+    <string name="period_180">6 meses</string>
+    <string name="period_365">1 ano</string>
+    <string name="period_custom">Escolher datas</string>
+    <string name="period_dialog_title">Período do relatório</string>
+    <string name="range_pick_start">Escolha a data de início</string>
+    <string name="range_pick_end">A partir de %1$s: escolha o fim</string>
+    <string name="profile_notice_title">Complete os dados do paciente</string>
+    <string name="profile_notice_body">Nome, idade, alergias e seu médico aparecerão na ficha.</string>
+    <string name="share_whatsapp">WhatsApp</string>
+    <string name="share_email">E-mail</string>
+    <string name="share_copy">Copiar</string>
+    <string name="share_pdf">PDF</string>
+    <string name="share_more">Mais</string>
+    <string name="share_report">Compartilhar relatório</string>
+    <string name="pdf_share">Compartilhar PDF</string>
+    <string name="report_subject">Ficha clínica de tratamento</string>
+    <string name="report_subject_for">Ficha clínica de tratamento · %1$s</string>
+    <string name="pdf_error">Não foi possível criar o PDF.</string>
+    <string name="pdf_page">Dosana · página %1$d</string>
+    <string name="pdf_subtitle">Tratamento · adesão · sintomas · medições</string>
+    <string name="pdf_charts">Gráficos</string>
+    <string name="pdf_charts_adherence">Adesão por período</string>
+    <string name="pdf_charts_pro">Adicione gráficos ao PDF com o Dosana Pro</string>
+    <string name="doc_title">FICHA CLÍNICA DE TRATAMENTO</string>
+    <string name="doc_period">Período %1$s – %2$s · emitida %3$s</string>
+    <string name="doc_patient">Paciente</string>
+    <string name="doc_name">Nome</string>
+    <string name="doc_age">Idade</string>
+    <plurals name="doc_years">
+        <item quantity="one">%1$d ano</item>
+        <item quantity="other">%1$d anos</item>
+        <item quantity="many">%1$d anos</item>
+    </plurals>
+    <string name="doc_conditions">Condições</string>
+    <string name="doc_allergies">Alergias</string>
+    <string name="doc_none_reported">Não informadas</string>
+    <string name="doc_physician">Médico responsável</string>
+    <string name="doc_treatment">Tratamento atual (%1$d)</string>
+    <string name="doc_no_meds">Nenhum remédio ativo.</string>
+    <string name="doc_adherence">Adesão</string>
+    <string name="doc_no_doses">Nenhuma dose programada no período.</string>
+    <string name="doc_adherence_detail">%1$d de %2$d doses · %3$d puladas · %4$d sem registro</string>
+    <string name="doc_weekly">Evolução semanal</string>
+    <string name="doc_monthly">Evolução mensal</string>
+    <string name="doc_prn">Se necessário (SOS)</string>
+    <plurals name="doc_prn_item">
+        <item quantity="one">%1$s: %2$d dose</item>
+        <item quantity="other">%1$s: %2$d doses</item>
+        <item quantity="many">%1$s: %2$d doses</item>
+    </plurals>
+    <string name="doc_effects">Efeitos colaterais (%1$d)</string>
+    <string name="doc_no_effects">Nenhum sintoma registrado no período.</string>
+    <string name="doc_more_effects">…e mais %1$d no texto compartilhado.</string>
+    <string name="doc_patterns">Padrões</string>
+    <string name="doc_measurements">Medições</string>
+    <plurals name="doc_measure_item">
+        <item quantity="one">%1$d registro · média %2$s · último %3$s</item>
+        <item quantity="other">%1$d registros · média %2$s · último %3$s</item>
+        <item quantity="many">%1$d registros · média %2$s · último %3$s</item>
+    </plurals>
+    <string name="doc_wellbeing">Bem-estar diário</string>
+    <plurals name="doc_wellbeing_item">
+        <item quantity="one">%1$d dia registrado</item>
+        <item quantity="other">%1$d dias registrados</item>
+        <item quantity="many">%1$d dias registrados</item>
+    </plurals>
+    <string name="doc_notes">Observações</string>
+    <string name="doc_out_of_stock">sem estoque em casa</string>
+    <string name="doc_stock_days">estoque para %1$s</string>
+    <string name="doc_disclaimer">Informações registradas pelo paciente no Dosana. Não substituem a avaliação clínica.</string>
+    <string name="intent_no_email">Nenhum app de e-mail configurado.</string>
+    <string name="intent_no_whatsapp">O WhatsApp não está instalado. Use Compartilhar.</string>
+    <string name="intent_copied">Copiado para a área de transferência</string>
+    <string name="intent_no_app">Não há app para abrir isto.</string>
+</resources>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_today">Hoy</string>
+    <string name="nav_pills">Pastillas</string>
+    <string name="nav_health">Salud</string>
+    <string name="nav_doctor">Doctor</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_ok">Aceptar</string>
+    <string name="action_back">Volver</string>
+    <string name="action_more">Más opciones</string>
+    <string name="action_undo">Deshacer</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_apply">Aplicar</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_add">Agregar</string>
+    <string name="action_done">Listo</string>
+    <string name="action_next">Siguiente</string>
+    <string name="action_skip_step">Omitir</string>
+    <string name="action_settings">Ajustes</string>
+    <string name="action_allow">Permitir</string>
+    <string name="action_enable">Activar</string>
+    <string name="action_complete">Completar</string>
+    <string name="profile_switch_title">¿De quién llevas el control?</string>
+    <string name="profile_add">Agregar persona</string>
+    <string name="profile_manage">Administrar perfiles</string>
+    <string name="profile_default_name">Yo</string>
+    <string name="profile_name_label">Nombre</string>
+    <string name="profile_new_title">Nueva persona</string>
+    <string name="profile_switch_desc">Cambiar de perfil</string>
+    <string name="profiles_title">Perfiles</string>
+    <string name="profiles_subtitle">Cada persona tiene sus propios medicamentos, síntomas, mediciones y reporte. Los recordatorios suenan para todos.</string>
+    <string name="profiles_delete_title">¿Eliminar a %1$s?</string>
+    <string name="profiles_delete_body">Se borrarán todos sus medicamentos, historial, síntomas y mediciones. No se puede deshacer.</string>
+    <string name="profiles_active">Activo</string>
+    <string name="profiles_switch">Cambiar a este perfil</string>
+    <string name="pro_badge">PRO</string>
+    <string name="disclaimer_short">Dosana registra y calcula; no reemplaza la indicación de tu médico.</string>
+    <string name="date_today">Hoy</string>
+</resources>
