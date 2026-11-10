@@ -3,6 +3,10 @@ package com.dosana.app.ui.settings
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
+import androidx.core.content.IntentCompat
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material.icons.rounded.MusicNote
+import android.media.RingtoneManager
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -323,7 +327,68 @@ private fun RemindersSection(settings: AppSettings, vm: SettingsViewModel) {
             }
         }
         SwitchRow(stringResource(R.string.settings_followup), stringResource(R.string.settings_followup_hint), settings.symptomFollowUp, vm::setFollowUp)
+        SoundRow()
         OutlinedButton(onClick = vm::testNotification, enabled = notifications, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_test_notification)) }
+    }
+}
+
+/**
+ * Sonido de los avisos de tomas. Abre el selector de Android: tonos del teléfono o un audio
+ * propio (el selector permite agregarlo), el predeterminado o silencio.
+ */
+@Composable
+private fun SoundRow() {
+    val context = LocalContext.current
+    val notifier = appContainer().notifier
+    var sound by remember { mutableStateOf(notifier.doseSound()) }
+    val picker =
+        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == android.app.Activity.RESULT_OK) {
+                val picked = result.data?.let { IntentCompat.getParcelableExtra(it, RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java) }
+                notifier.setDoseSound(picked)
+                sound = notifier.doseSound()
+            }
+        }
+    val current = sound
+    val name =
+        when (current) {
+            null -> stringResource(R.string.settings_sound_default)
+            Uri.EMPTY -> stringResource(R.string.settings_sound_silent)
+            else -> remember(current) { runCatching { RingtoneManager.getRingtone(context, current)?.getTitle(context) }.getOrNull() } ?: stringResource(R.string.settings_sound_custom)
+        }
+    val title = stringResource(R.string.settings_sound)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .clickable {
+                val intent =
+                    Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
+                        .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_NOTIFICATION)
+                        .putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, title)
+                        .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                        .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true)
+                        .putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI, android.provider.Settings.System.DEFAULT_NOTIFICATION_URI)
+                        .putExtra(
+                            RingtoneManager.EXTRA_RINGTONE_EXISTING_URI,
+                            when (current) {
+                                null -> android.provider.Settings.System.DEFAULT_NOTIFICATION_URI
+                                Uri.EMPTY -> null
+                                else -> current
+                            },
+                        )
+                runCatching { picker.launch(intent) }
+            }.padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.settings_sound_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -365,6 +430,7 @@ private fun AppearanceSection(settings: AppSettings, vm: SettingsViewModel) {
         AnimatedVisibility(visible = settings.themeMode != ThemeMode.LIGHT) {
             SwitchRow(stringResource(R.string.settings_amoled), stringResource(R.string.settings_amoled_hint), settings.amoled, vm::setAmoled)
         }
+        SwitchRow(stringResource(R.string.settings_simple_mode), stringResource(R.string.settings_simple_mode_hint), settings.simpleMode, vm::setSimpleMode)
     }
 }
 

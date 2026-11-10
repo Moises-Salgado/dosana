@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_simple_mode">Modo simples</string>
+    <string name="settings_simple_mode_hint">Letras e botões grandes, só as doses do dia. Ideal para idosos. Para sair, mantenha pressionado «Sair».</string>
+    <string name="simple_take">TOMAR</string>
+    <string name="simple_taken">Tomada</string>
+    <string name="simple_exit">Sair</string>
+    <string name="simple_exit_hint">Mantenha pressionado para sair do modo simples</string>
+    <string name="simple_next">Próxima dose</string>
+    <string name="simple_now">Hora de tomar</string>
+    <string name="simple_late">Atrasada</string>
+    <string name="simple_all_done">Pronto por hoje!</string>
+    <string name="simple_all_done_body">Você tomou todas as doses. Até amanhã.</string>
+    <string name="simple_nothing">Hoje não há doses</string>
+    <string name="simple_today">Doses de hoje</string>
+</resources>

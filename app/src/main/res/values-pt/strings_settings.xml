@@ -103,4 +103,9 @@
     <string name="settings_privacy_desc">O que o Dosana guarda e o que nunca envia</string>
     <string name="privacy_title">Sua privacidade</string>
     <string name="privacy_body">• Seus remédios, doses, sintomas, diário e medições ficam só neste celular. O Dosana não tem servidores nem contas e não inclui anúncios, análises ou rastreadores.\n\n• Os dados só saem do celular quando você decide: ao compartilhar o relatório médico ou ao exportar um backup. Backups criptografados só abrem com a sua senha.\n\n• O Dosana não tem permissão de internet: não pode enviar nada por conta própria.\n\n• O Android pode incluir o app no backup do aparelho (conta Google) se ele estiver ativado.\n\n• Você pode apagar tudo quando quiser em Ajustes → Dados, ou desinstalando o app.</string>
+    <string name="settings_sound">Som do aviso</string>
+    <string name="settings_sound_default">O padrão do celular</string>
+    <string name="settings_sound_silent">Silêncio (só vibra)</string>
+    <string name="settings_sound_custom">Som próprio</string>
+    <string name="settings_sound_hint">Escolha um toque do celular ou adicione um áudio seu. Teste com «Enviar notificação de teste».</string>
 </resources>

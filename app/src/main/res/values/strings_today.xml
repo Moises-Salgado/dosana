@@ -7,7 +7,6 @@
         <item quantity="one">%1$d of %2$d dose</item>
         <item quantity="other">%1$d of %2$d doses</item>
     </plurals>
-    <string name="msg_complete">You completed all of today\'s doses!</string>
     <string name="msg_next">Next: %1$s at %2$s</string>
     <string name="msg_late">You have late doses to log.</string>
     <string name="msg_rest">Rest: no doses scheduled today.</string>
@@ -78,4 +77,32 @@
     </plurals>
     <string name="adherence_to_take_today">to take today</string>
     <string name="adherence_to_take_day">to take that day</string>
+    <string name="week_summary_title">Your week</string>
+    <string name="week_better">Better than last week (+%1$d points)</string>
+    <string name="week_worse">A bit below last week (−%1$d points)</string>
+    <string name="week_same">Same as last week</string>
+    <string name="week_summary_close">Close summary</string>
+    <string name="legend_complete">All taken</string>
+    <string name="legend_partial">Half or more</string>
+    <string name="legend_low">Less than half</string>
+    <string name="milestone_ok">Great!</string>
+    <plurals name="week_summary_doses">
+        <item quantity="one">%1$d of %2$d dose taken</item>
+        <item quantity="other">%1$d of %2$d doses taken</item>
+    </plurals>
+    <plurals name="milestone_title">
+        <item quantity="one">%1$d day in a row!</item>
+        <item quantity="other">%1$d days in a row!</item>
+    </plurals>
+    <plurals name="milestone_body">
+        <item quantity="one">You took every dose for %1$d day without missing one. Keep it up!</item>
+        <item quantity="other">You took every dose for %1$d days without missing one. Keep it up!</item>
+    </plurals>
+    <string-array name="msg_complete_variants">
+        <item>You completed all of today\'s doses!</item>
+        <item>Day complete. Well done!</item>
+        <item>All taken. Your consistency shows.</item>
+        <item>Done for today. Taking care of yourself is this too.</item>
+        <item>Every dose logged. See you tomorrow!</item>
+    </string-array>
 </resources>

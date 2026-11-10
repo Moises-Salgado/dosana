@@ -73,4 +73,7 @@
         <item>Com bastante água</item>
         <item>Não mastigar</item>
     </string-array>
+    <string name="editor_more_options">Mais opções</string>
+    <string name="editor_fewer_options">Menos opções</string>
+    <string name="editor_more_options_hint">Duração, dose escalonada, ícone, cor e notas</string>
 </resources>

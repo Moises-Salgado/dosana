@@ -38,4 +38,11 @@
     <string name="widget_all_done">Tudo pronto por hoje!</string>
     <string name="widget_no_doses">Sem doses hoje</string>
     <string name="widget_take">Tomar</string>
+    <string name="shortcut_today">Hoje</string>
+    <string name="shortcut_today_long">Doses de hoje</string>
+    <string name="shortcut_symptom">Sintoma</string>
+    <string name="shortcut_symptom_long">Registrar sintoma</string>
+    <string name="shortcut_pills">Remédios</string>
+    <string name="shortcut_pills_long">Meus remédios</string>
+    <string name="widget_done_short">Pronto!</string>
 </resources>

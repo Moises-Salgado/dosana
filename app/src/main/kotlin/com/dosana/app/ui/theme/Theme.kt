@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import com.dosana.app.R
 import com.dosana.app.data.prefs.AppPalette
 import com.dosana.app.data.prefs.ThemeMode
+import com.dosana.app.ui.components.pillColor
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamicColorScheme
 
@@ -159,6 +160,9 @@ private val DarkStatus =
     )
 
 val LocalStatusColors = staticCompositionLocalOf { LightStatus }
+
+/** Color de un medicamento fuera de la UI (notificaciones, widget). */
+fun pillColorOf(index: Int, dark: Boolean = false): Color = pillColor((if (dark) DarkStatus else LightStatus).pillColors, index)
 
 /**
  * Figtree (OFL, incluida en res/font como un archivo por peso: algunos teléfonos no aplican los

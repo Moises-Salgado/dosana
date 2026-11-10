@@ -74,6 +74,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -124,11 +125,17 @@ import com.dosana.app.ui.profiles.ProfileSwitcherButton
 import com.dosana.app.ui.reminders.Reliability
 import com.dosana.app.ui.theme.AppTheme
 import kotlinx.coroutines.launch
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
 
 /** "Tomar todas" incluye las tomas que vencen dentro de este margen. */
 internal const val TAKE_ALL_WINDOW_MINUTES = 90L
+
+/** Rachas que merecen un logro. */
+private val STREAK_MILESTONES = setOf(3, 7, 14, 30, 60, 100, 180, 365)
+
+private const val KEY_WEEK_SUMMARY_CLOSED = "week_summary_closed"
 
 @Composable
 fun TodayScreen(onAddMedication: () -> Unit) {
@@ -178,9 +185,35 @@ fun TodayScreen(onAddMedication: () -> Unit) {
                 }
             // Con "Deshacer" el aviso sería indefinido y taparía la última toma: se cierra solo a los 10 s.
             val result = snackbar.showSnackbar(message = message, actionLabel = undoLabel, withDismissAction = false, duration = SnackbarDuration.Long)
-            if (result == SnackbarResult.ActionPerformed) vm.undoAll(items.map { it.dose.key })
+            if (result == SnackbarResult.ActionPerformed) {
+                haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                vm.undoAll(items.map { it.dose.key })
+            }
         }
     }
+
+    // Cada acción vibra distinto: tomar confirma, omitir "apaga" y deshacer es un toque corto.
+    fun skip(item: DoseItem) {
+        haptic.performHapticFeedback(HapticFeedbackType.ToggleOff)
+        vm.skip(item.dose.key)
+    }
+
+    fun undo(item: DoseItem) {
+        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+        vm.undo(item.dose.key)
+    }
+
+    // Logro: la racha llega a 3, 7, 14, 30… días mientras miras la app.
+    var seenStreak by remember { mutableStateOf<Int?>(null) }
+    var milestone by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(state.streak, state.isToday, state.loading) {
+        if (state.loading || !state.isToday) return@LaunchedEffect
+        val previous = seenStreak
+        if (previous != null && state.streak > previous && state.streak in STREAK_MILESTONES) milestone = state.streak
+        seenStreak = state.streak
+    }
+    val prefs = remember { context.getSharedPreferences("ui", Context.MODE_PRIVATE) }
+    var summaryClosedOn by remember { mutableLongStateOf(prefs.getLong(KEY_WEEK_SUMMARY_CLOSED, Long.MIN_VALUE)) }
 
     fun logAsNeeded(item: AsNeededItem) {
         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -193,7 +226,10 @@ fun TodayScreen(onAddMedication: () -> Unit) {
                         actionLabel = undoLabel,
                         duration = SnackbarDuration.Long,
                     )
-                if (result == SnackbarResult.ActionPerformed) vm.undo(key)
+                if (result == SnackbarResult.ActionPerformed) {
+                    haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                    vm.undo(key)
+                }
             }
         }
     }
@@ -287,6 +323,7 @@ fun TodayScreen(onAddMedication: () -> Unit) {
             }
             if (state.hasMedications) {
                 item { WeekStrip(state.week, state.date, state.today, onSelect = vm::select) }
+                item { RingLegend(Modifier.padding(horizontal = 16.dp)) }
                 if (!state.isToday) {
                     item {
                         Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
@@ -323,6 +360,20 @@ fun TodayScreen(onAddMedication: () -> Unit) {
             }
             if (notices.isNotEmpty()) {
                 item(key = "notices") { NoticeStrip(notices, Modifier.padding(horizontal = 16.dp, vertical = 6.dp).animateItem()) }
+            }
+            // Resumen de la semana: los domingos, hasta que se cierra.
+            if (state.isToday && state.today.dayOfWeek == DayOfWeek.SUNDAY && state.week7.expected > 0 && summaryClosedOn != state.today.toEpochDay()) {
+                item(key = "week_summary") {
+                    WeekSummaryCard(
+                        week = state.week7,
+                        previous = state.previousWeek7,
+                        onClose = {
+                            summaryClosedOn = state.today.toEpochDay()
+                            prefs.edit { putLong(KEY_WEEK_SUMMARY_CLOSED, state.today.toEpochDay()) }
+                        },
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).animateItem(),
+                    )
+                }
             }
 
             if (state.hasMedications && state.sections.isEmpty() && state.asNeeded.isEmpty()) {
@@ -363,15 +414,15 @@ fun TodayScreen(onAddMedication: () -> Unit) {
                     SwipeToLog(
                         enabled = canLog && !logged,
                         onTake = { onTake(listOf(item)) },
-                        onSkip = { vm.skip(item.dose.key) },
+                        onSkip = { skip(item) },
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 5.dp).animateItem(),
                     ) {
                         DoseCard(
                             item = item,
                             canLog = canLog,
                             onTake = { onTake(listOf(item)) },
-                            onSkip = { vm.skip(item.dose.key) },
-                            onUndo = { vm.undo(item.dose.key) },
+                            onSkip = { skip(item) },
+                            onUndo = { undo(item) },
                         )
                     }
                 }
@@ -392,6 +443,8 @@ fun TodayScreen(onAddMedication: () -> Unit) {
             }
         }
     }
+
+    milestone?.let { days -> MilestoneDialog(days, onDismiss = { milestone = null }) }
 
     maxWarning?.let { item ->
         AlertDialog(

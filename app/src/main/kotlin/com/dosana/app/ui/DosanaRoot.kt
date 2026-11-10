@@ -115,7 +115,7 @@ private val tabs =
     )
 
 /** Destinos que pueden pedir las notificaciones al abrir la app. */
-enum class StartDestination { TODAY, PILLS, HEALTH }
+enum class StartDestination { TODAY, PILLS, HEALTH, SYMPTOM }
 
 @Composable
 fun DosanaRoot(
@@ -123,6 +123,7 @@ fun DosanaRoot(
     onDestinationHandled: () -> Unit,
 ) {
     val nav = rememberNavController()
+    val container = appContainer()
     val backStack by nav.currentBackStackEntryAsState()
     val destination = backStack?.destination
     val showBar = tabs.any { tab -> destination?.hierarchy?.any { it.hasRoute(tab.route::class) } == true }
@@ -132,6 +133,10 @@ fun DosanaRoot(
             StartDestination.PILLS -> nav.switchTab(PillsRoute)
             StartDestination.TODAY -> nav.switchTab(TodayRoute)
             StartDestination.HEALTH -> nav.switchTab(HealthRoute)
+            StartDestination.SYMPTOM -> {
+                container.symptomRequest.value = true
+                nav.switchTab(HealthRoute)
+            }
             null -> Unit
         }
         if (requestedDestination != null) onDestinationHandled()

@@ -31,6 +31,9 @@ Gradle necesita JDK 21: `export JAVA_HOME="/c/Program Files/Android/Android Stud
 - Todo movimiento decorativo continuo (fondos, olas, brillos, papel picado) se apaga con `AppTheme.reduceMotion` ("Quitar animaciones" de Android).
 - Colores con significado fijo: verde = tomada, ámbar = pendiente o advertencia, rojo = atrasada o error (`AppTheme.status`). En oscuro, superficies de color con tonos `*Container`, nunca el `primary` claro de fondo.
 - Los avisos de Hoy van en `NoticeStrip` (una franja que se despliega), no en tarjetas sueltas.
+- Modo simple (`AppSettings.simpleMode`, `ui/simple/`): reutiliza `TodayViewModel`; solo deja registrar tomas atrasadas o que vencen en 90 min. Lo nuevo de Hoy que importe a un adulto mayor debe pensarse también ahí.
+- El sonido de las tomas vive en el canal de Android: al cambiarlo, `Notifier.setDoseSound` crea un canal nuevo (`dose_reminders_N`) y borra el anterior. Usar siempre `notifier.doseChannel`, nunca el id fijo.
+- Widget (Glance, `SizeMode.Responsive`): `LocalSize` es el tamaño declarado elegido, no el real; textos con `maxLines = 1` para que no se partan palabras.
 
 ## Diseño adaptable (obligatorio)
 

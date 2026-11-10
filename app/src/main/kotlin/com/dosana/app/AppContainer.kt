@@ -33,4 +33,7 @@ class AppContainer(context: Context) {
 
     /** Día elegido en el historial para abrirlo en "Hoy" (null = hoy). */
     val selectedDay = MutableStateFlow<LocalDate?>(null)
+
+    /** Pedido de abrir "Registrar síntoma" (acceso directo del ícono). */
+    val symptomRequest = MutableStateFlow(false)
 }

@@ -62,6 +62,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -272,7 +273,7 @@ private fun NextDoseRow(
             state.date.isAfter(state.today) -> stringResource(R.string.msg_future)
             state.isPast && missing > 0 -> pluralStringResource(R.plurals.msg_past_missing, missing, missing)
             state.isPast -> stringResource(R.string.msg_past_complete)
-            complete -> stringResource(R.string.msg_complete)
+            complete -> stringArrayResource(R.array.msg_complete_variants).let { it[Math.floorMod(state.date.toEpochDay(), it.size.toLong()).toInt()] }
             late.size == 1 -> stringResource(R.string.msg_late_one, late.first().dose.medication.displayName(), Dates.time(late.first().dose.time))
             late.isNotEmpty() || items.any { it.state == DoseState.MISSED } -> stringResource(R.string.msg_late)
             next != null -> stringResource(R.string.msg_next, names, Dates.time(next.dose.time))

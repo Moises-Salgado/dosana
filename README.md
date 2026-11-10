@@ -20,7 +20,11 @@ App Android para gestionar medicamentos, seguir tratamientos y la salud de una o
 
 **Respaldo:** exportar e importar todos los datos en un archivo, opcionalmente cifrado con contraseña (AES-GCM, clave PBKDF2).
 
-**Widget:** progreso del día y las próximas tomas con botón para registrarlas.
+**Widget:** varios tamaños (anillo del día; próxima toma; hasta tres tomas con el ícono de cada pastilla y botón para registrarlas).
+
+**Modo simple** (Ajustes → Apariencia): letra y botones grandes, solo las tomas del día y un gran botón TOMAR, pensado para adultos mayores. Solo deja registrar tomas atrasadas o que vencen pronto, y para salir hay que mantener presionado «Salir».
+
+**Más detalles:** sonido propio para los avisos (Ajustes → Recordatorios), notificación con el ícono y el color de la pastilla, accesos directos al mantener presionado el ícono (Hoy, Registrar síntoma, Mis pastillas), logros de racha (3 a 100 días) con su celebración, resumen de la semana los domingos, sugerencias de nombres comunes y concentraciones al crear un medicamento, y estados vacíos ilustrados.
 
 **Sin pagos ni tienda:** todo está disponible, sin anuncios ni cuentas. Se reparte como APK (ver *Abrir y ejecutar*).
 

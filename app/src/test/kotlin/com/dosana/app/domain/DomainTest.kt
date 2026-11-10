@@ -296,4 +296,24 @@ class DomainTest {
         assertEquals(4, Adherence.streak(listOf(m), logs + taken(1, monday, 20), monday, night, zone))
         assertEquals(0, Adherence.streak(listOf(m), emptyList(), monday, night, zone))
     }
+
+    @Test
+    fun bestStreakFindsTheLongestRun() {
+        val m = med()
+        fun full(daysAgo: Long) = listOf(taken(1, monday.minusDays(daysAgo), 8), taken(1, monday.minusDays(daysAgo), 20))
+        // 3 días completos, uno a medias y luego 6 completos hasta ayer; hoy va a medias.
+        val logs = (8..10L).flatMap(::full) + taken(1, monday.minusDays(7), 8) + (1..6L).flatMap(::full) + taken(1, monday, 8)
+        val now = LocalDateTime.of(monday, LocalTime.of(12, 0))
+        assertEquals(6, Adherence.bestStreak(listOf(m), logs, monday, now, zone))
+        assertEquals(6, Adherence.streak(listOf(m), logs, monday, now, zone))
+    }
+
+    @Test
+    fun commonMedsSearchIgnoresAccentsAndLanguage() {
+        assertEquals("Losartán", CommonMeds.search("losar", Lang.ES).first().name(Lang.ES))
+        assertEquals("Acetaminophen (paracetamol)", CommonMeds.search("paraceta", Lang.EN).first().name(Lang.EN))
+        assertTrue(CommonMeds.search("l", Lang.ES).isEmpty())
+        assertTrue(CommonMeds.search("Sertralina", Lang.ES).isEmpty())
+        assertEquals(listOf("0,5 mg", "2 mg"), CommonMeds.find("clonazepam")!!.strengthLabels(Lang.ES))
+    }
 }

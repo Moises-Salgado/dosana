@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.dosana.app.data.db.MedForm
 import com.dosana.app.data.db.PillIcon
@@ -52,7 +53,7 @@ fun PillIcon.resolve(form: MedForm): PillIcon =
         }
     }
 
-private fun PillIcon.vector(): ImageVector? =
+internal fun PillIcon.vector(): ImageVector? =
     when (this) {
         PillIcon.DROPS -> Icons.Rounded.WaterDrop
         PillIcon.SYRUP -> Icons.Rounded.LocalDrink
@@ -82,15 +83,44 @@ fun PillGlyph(icon: PillIcon, color: Color, modifier: Modifier = Modifier) {
         Icon(vector, contentDescription = null, tint = color, modifier = modifier)
         return
     }
-    Canvas(modifier) {
-        when (icon) {
-            PillIcon.TABLET_ROUND -> roundTablet(color, scored = false)
-            PillIcon.TABLET_SCORED -> roundTablet(color, scored = true)
-            PillIcon.TABLET_OVAL -> ovalTablet(color)
-            PillIcon.CAPLET -> caplet(color)
-            PillIcon.SOFTGEL -> softgel(color)
-            else -> capsule(color)
+    Canvas(modifier) { drawPillGlyph(icon, color) }
+}
+
+/**
+ * Dibuja el ícono ya resuelto llenando el área actual. Sirve también fuera de Compose
+ * (ícono grande de la notificación) a través de un CanvasDrawScope.
+ */
+fun DrawScope.drawPillGlyph(icon: PillIcon, color: Color) {
+    icon.vector()?.let { vector ->
+        drawImageVector(vector, color)
+        return
+    }
+    when (icon) {
+        PillIcon.TABLET_ROUND -> roundTablet(color, scored = false)
+        PillIcon.TABLET_SCORED -> roundTablet(color, scored = true)
+        PillIcon.TABLET_OVAL -> ovalTablet(color)
+        PillIcon.CAPLET -> caplet(color)
+        PillIcon.SOFTGEL -> softgel(color)
+        else -> capsule(color)
+    }
+}
+
+/** Dibuja un ícono de Material (sus trazados) escalado al área actual, en un solo color. */
+private fun DrawScope.drawImageVector(vector: ImageVector, color: Color) {
+    scale(size.width / vector.viewportWidth, size.height / vector.viewportHeight, pivot = Offset.Zero) {
+        fun walk(group: androidx.compose.ui.graphics.vector.VectorGroup) {
+            group.forEach { node ->
+                when (node) {
+                    is androidx.compose.ui.graphics.vector.VectorPath -> {
+                        val path = androidx.compose.ui.graphics.vector.PathParser().addPathNodes(node.pathData).toPath()
+                        path.fillType = node.pathFillType
+                        drawPath(path, color)
+                    }
+                    is androidx.compose.ui.graphics.vector.VectorGroup -> walk(node)
+                }
+            }
         }
+        walk(vector.root)
     }
 }
 

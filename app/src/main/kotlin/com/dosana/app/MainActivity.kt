@@ -26,6 +26,7 @@ import com.dosana.app.data.prefs.AppSettings
 import com.dosana.app.ui.onboarding.OnboardingScreen
 import com.dosana.app.ui.DosanaRoot
 import com.dosana.app.ui.StartDestination
+import com.dosana.app.ui.simple.SimpleModeScreen
 import com.dosana.app.ui.theme.DosanaTheme
 import com.dosana.app.ui.theme.isAppInDarkTheme
 import kotlinx.coroutines.launch
@@ -79,6 +80,8 @@ class MainActivity : ComponentActivity() {
                         loaded == null || medicationCount == null -> Unit
                         !settings.onboardingDone && medicationCount == 0 ->
                             OnboardingScreen(onFinish = { lifecycleScope.launch { container.settings.setOnboardingDone() } })
+                        settings.simpleMode ->
+                            SimpleModeScreen(onExit = { lifecycleScope.launch { container.settings.setSimpleMode(false) } })
                         else -> DosanaRoot(requestedDestination = requested, onDestinationHandled = { requested = null })
                     }
                 }
@@ -104,6 +107,7 @@ class MainActivity : ComponentActivity() {
             DESTINATION_PILLS -> StartDestination.PILLS
             DESTINATION_TODAY -> StartDestination.TODAY
             DESTINATION_HEALTH -> StartDestination.HEALTH
+            DESTINATION_SYMPTOM -> StartDestination.SYMPTOM
             else -> null
         }
 
@@ -112,5 +116,6 @@ class MainActivity : ComponentActivity() {
         const val DESTINATION_PILLS = "pills"
         const val DESTINATION_TODAY = "today"
         const val DESTINATION_HEALTH = "health"
+        const val DESTINATION_SYMPTOM = "symptom"
     }
 }

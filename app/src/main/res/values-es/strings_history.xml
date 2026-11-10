@@ -12,4 +12,11 @@
     <string name="history_hint">Toca un día para ver o registrar sus tomas.</string>
     <string name="history_prev">Mes anterior</string>
     <string name="history_next">Mes siguiente</string>
+    <string name="history_achievements">Logros</string>
+    <string name="history_best">Mejor racha: %1$s</string>
+    <plurals name="achievement_days">
+        <item quantity="one">%1$d día</item>
+        <item quantity="other">%1$d días</item>
+        <item quantity="many">%1$d días</item>
+    </plurals>
 </resources>

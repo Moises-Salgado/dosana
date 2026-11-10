@@ -1,5 +1,12 @@
 package com.dosana.app.ui.components
 
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.inset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.State
+import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -313,28 +320,12 @@ fun EmptyState(
     modifier: Modifier = Modifier,
     action: @Composable (() -> Unit)? = null,
 ) {
-    val float by rememberInfiniteTransition(label = "float").animateFloat(
-        initialValue = -4f,
-        targetValue = 4f,
-        animationSpec = infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "floatY",
-    )
     Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 40.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .graphicsLayer { translationY = float * density }
-                    .size(88.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(40.dp))
-        }
-        Spacer(Modifier.height(20.dp))
+        EmptyIllustration(icon)
+        Spacer(Modifier.height(12.dp))
         Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
         Text(
@@ -347,6 +338,67 @@ fun EmptyState(
             Spacer(Modifier.height(20.dp))
             action()
         }
+    }
+}
+
+/**
+ * Ilustración de los estados vacíos: dos manchas de color, el ícono al centro y tres pastillas
+ * con destellos que flotan suave alrededor (quietas con "Quitar animaciones").
+ */
+@Composable
+private fun EmptyIllustration(icon: ImageVector) {
+    val reduce = AppTheme.reduceMotion
+    val phase: State<Float> =
+        if (reduce) {
+            remember { mutableFloatStateOf(0.2f) }
+        } else {
+            rememberInfiniteTransition(label = "empty").animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(tween(7000, easing = LinearEasing)),
+                label = "emptyPhase",
+            )
+        }
+    val scheme = MaterialTheme.colorScheme
+    val pills = AppTheme.status.pillColors
+    val sparkle = AppTheme.status.warning
+    Box(Modifier.size(160.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.matchParentSize()) {
+            val a = (2 * Math.PI).toFloat() * phase.value
+            val unit = size.minDimension
+            drawCircle(scheme.tertiaryContainer, radius = unit * 0.30f, center = center + Offset(unit * 0.10f + kotlin.math.cos(a) * unit * 0.02f, -unit * 0.06f + kotlin.math.sin(a) * unit * 0.02f))
+            drawCircle(scheme.primaryContainer, radius = unit * 0.33f, center = center + Offset(-unit * 0.05f, unit * 0.04f))
+            val glyph = unit * 0.17f
+            listOf(
+                Triple(Offset(0.14f, 0.20f), PillIcon.CAPSULE, 0),
+                Triple(Offset(0.84f, 0.26f), PillIcon.TABLET_ROUND, 1),
+                Triple(Offset(0.80f, 0.82f), PillIcon.CAPLET, 3),
+            ).forEachIndexed { i, (at, pill, color) ->
+                val bob = kotlin.math.sin(a * (i + 1) + i * 2.1f) * unit * 0.025f
+                val left = at.x * size.width - glyph / 2
+                val top = at.y * size.height - glyph / 2 + bob
+                inset(left, top, size.width - left - glyph, size.height - top - glyph) {
+                    rotate(kotlin.math.sin(a + i) * 12f) { drawPillGlyph(pill, pills[color % pills.size]) }
+                }
+            }
+            listOf(Offset(0.18f, 0.78f) to 0f, Offset(0.92f, 0.56f) to 2f, Offset(0.5f, 0.06f) to 4f).forEach { (at, shift) ->
+                val pulse = 0.55f + 0.45f * kotlin.math.sin(a * 2 + shift)
+                val r = unit * 0.035f * (0.7f + 0.3f * pulse)
+                val c = Offset(at.x * size.width, at.y * size.height)
+                val color = sparkle.copy(alpha = 0.4f + 0.5f * pulse)
+                drawLine(color, c - Offset(r, 0f), c + Offset(r, 0f), strokeWidth = r * 0.45f, cap = StrokeCap.Round)
+                drawLine(color, c - Offset(0f, r), c + Offset(0f, r), strokeWidth = r * 0.45f, cap = StrokeCap.Round)
+            }
+        }
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = scheme.onPrimaryContainer,
+            modifier =
+                Modifier
+                    .size(52.dp)
+                    .graphicsLayer { translationY = kotlin.math.sin((2 * Math.PI).toFloat() * phase.value) * 3.dp.toPx() },
+        )
     }
 }
 

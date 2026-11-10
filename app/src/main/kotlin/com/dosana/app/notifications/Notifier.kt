@@ -7,11 +7,16 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import androidx.core.net.toUri
 import com.dosana.app.MainActivity
 import com.dosana.app.R
 import com.dosana.app.data.db.Medication
@@ -23,6 +28,9 @@ import com.dosana.app.domain.Quantities
 import com.dosana.app.domain.StockLevel
 import com.dosana.app.domain.StockStatus
 import com.dosana.app.domain.displayName
+import com.dosana.app.ui.components.PillArt
+import com.dosana.app.ui.components.resolve
+import com.dosana.app.ui.theme.pillColorOf
 import java.time.LocalDate
 import java.util.Objects
 
@@ -33,12 +41,17 @@ class Notifier(private val context: Context) {
     fun createChannels() {
         val system = context.getSystemService(NotificationManager::class.java)
         val doses =
-            NotificationChannel(CHANNEL_DOSES, context.getString(R.string.notif_channel_doses), NotificationManager.IMPORTANCE_HIGH).apply {
+            NotificationChannel(doseChannel, context.getString(R.string.notif_channel_doses), NotificationManager.IMPORTANCE_HIGH).apply {
                 description = context.getString(R.string.notif_channel_doses_desc)
                 enableVibration(true)
                 vibrationPattern = longArrayOf(0, 400, 250, 400, 250, 600)
                 enableLights(true)
                 setShowBadge(true)
+                when (val sound = doseSound()) {
+                    null -> Unit
+                    Uri.EMPTY -> setSound(null, null)
+                    else -> setSound(sound, SOUND_ATTRIBUTES)
+                }
             }
         val stock =
             NotificationChannel(CHANNEL_STOCK, context.getString(R.string.notif_channel_stock), NotificationManager.IMPORTANCE_DEFAULT).apply {
@@ -49,6 +62,33 @@ class Notifier(private val context: Context) {
                 description = context.getString(R.string.notif_channel_followup_desc)
             }
         system.createNotificationChannels(listOf(doses, stock, followUp))
+        // Canales de tomas de un sonido anterior.
+        system.notificationChannels.filter { it.id.startsWith(CHANNEL_DOSES) && it.id != doseChannel }.forEach { system.deleteNotificationChannel(it.id) }
+    }
+
+    /**
+     * Canal de las tomas. Android no deja cambiar el sonido de un canal ya creado: al elegir otro
+     * sonido se crea un canal nuevo (con un número de versión) y se borra el anterior.
+     */
+    val doseChannel: String
+        get() = prefs.getInt(KEY_SOUND_VERSION, 0).let { if (it == 0) CHANNEL_DOSES else "${CHANNEL_DOSES}_$it" }
+
+    /** Sonido de las tomas: null = el predeterminado del teléfono, [Uri.EMPTY] = silencio (solo vibra). */
+    fun doseSound(): Uri? = prefs.getString(KEY_SOUND, null)?.let { if (it.isEmpty()) Uri.EMPTY else it.toUri() }
+
+    /** Guarda el sonido elegido en el selector de Android (null = silencio) y recrea el canal. */
+    fun setDoseSound(picked: Uri?) {
+        val value =
+            when {
+                picked == null -> ""
+                picked == Settings.System.DEFAULT_NOTIFICATION_URI -> null
+                else -> picked.toString()
+            }
+        prefs.edit {
+            if (value == null) remove(KEY_SOUND) else putString(KEY_SOUND, value)
+            putInt(KEY_SOUND_VERSION, prefs.getInt(KEY_SOUND_VERSION, 0) + 1)
+        }
+        createChannels()
     }
 
     fun canPost(): Boolean {
@@ -68,6 +108,8 @@ class Notifier(private val context: Context) {
         val med = dose.medication
         val key = dose.key
         val id = notificationId(key)
+        // El aviso lleva el ícono y el color de la pastilla, como en la app.
+        val color = pillColorOf(med.colorIndex)
         val detail =
             buildString {
                 append(Quantities.withUnit(dose.amount, med.form))
@@ -82,9 +124,10 @@ class Notifier(private val context: Context) {
                 append(detail)
             }
         val notification =
-            NotificationCompat.Builder(context, CHANNEL_DOSES)
+            NotificationCompat.Builder(context, doseChannel)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setColor(BRAND_COLOR)
+                .setColor(color.toArgb())
+                .setLargeIcon(PillArt.bitmap(context, med.icon.resolve(med.form), color))
                 .setContentTitle(title)
                 .setContentText(if (repeat > 0) context.getString(R.string.notif_dose_repeat) else detail)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -152,14 +195,14 @@ class Notifier(private val context: Context) {
 
     fun cancelFollowUp(effectId: Long) = manager.cancel(FOLLOW_UP_BASE + effectId.toInt())
 
-    fun showTest() = simple(TEST_ID, R.string.notif_test_title, R.string.notif_test_body)
+    fun showTest(medication: Medication? = null) = simple(TEST_ID, R.string.notif_test_title, R.string.notif_test_body, medication)
 
     fun showAlarmTest() = simple(TEST_ID, R.string.notif_alarm_test_title, R.string.notif_alarm_test_body)
 
-    private fun simple(id: Int, title: Int, body: Int) {
+    private fun simple(id: Int, title: Int, body: Int, medication: Medication? = null) {
         if (!canPost()) return
-        val notification =
-            NotificationCompat.Builder(context, CHANNEL_DOSES)
+        val builder =
+            NotificationCompat.Builder(context, doseChannel)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setColor(BRAND_COLOR)
                 .setContentTitle(context.getString(title))
@@ -168,7 +211,11 @@ class Notifier(private val context: Context) {
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
                 .setContentIntent(openAppIntent())
-                .build()
+        medication?.let { med ->
+            val color = pillColorOf(med.colorIndex)
+            builder.setColor(color.toArgb()).setLargeIcon(PillArt.bitmap(context, med.icon.resolve(med.form), color))
+        }
+        val notification = builder.build()
         notify(id, notification)
     }
 
@@ -220,6 +267,13 @@ class Notifier(private val context: Context) {
         private const val LOW_STOCK_BASE = 500_000
         private const val FOLLOW_UP_BASE = 600_000
         private const val BRAND_COLOR = 0xFF0B6E5F.toInt()
+        private const val KEY_SOUND = "dose_sound"
+        private const val KEY_SOUND_VERSION = "dose_sound_version"
+        private val SOUND_ATTRIBUTES =
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
 
         fun notificationId(key: DoseKey): Int = Objects.hash(key.medicationId, key.date.toEpochDay(), key.minuteOfDay)
     }

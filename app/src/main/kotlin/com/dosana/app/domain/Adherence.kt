@@ -152,6 +152,36 @@ object Adherence {
         return streak
     }
 
+    /**
+     * Racha más larga dentro de los últimos [window] días. Hoy suma solo si ya está completo y,
+     * si aún no lo está, no corta la racha que venía de ayer.
+     */
+    fun bestStreak(
+        medications: List<Medication>,
+        logs: List<DoseLog>,
+        today: LocalDate,
+        now: LocalDateTime,
+        zone: ZoneId = ZoneId.systemDefault(),
+        window: Long = STREAK_WINDOW_DAYS,
+    ): Int {
+        var best = 0
+        var run = 0
+        var day = today.minusDays(window)
+        while (!day.isAfter(today)) {
+            val stats = forRange(medications, logs, day, day, if (day == today) endOf(today) else now, zone)
+            when {
+                stats.expected == 0 -> Unit
+                stats.taken == stats.expected -> {
+                    run++
+                    best = maxOf(best, run)
+                }
+                day != today -> run = 0
+            }
+            day = day.plusDays(1)
+        }
+        return best
+    }
+
     /** Los SOS no tienen tomas esperadas: no cuentan para la adherencia. */
     private fun asNeededIds(medications: List<Medication>): Set<Long> =
         medications.filter { Schedule.isAsNeeded(it) }.map { it.id }.toSet()

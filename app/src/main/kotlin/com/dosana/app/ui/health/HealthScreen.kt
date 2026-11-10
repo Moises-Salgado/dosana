@@ -128,6 +128,15 @@ fun HealthScreen() {
     val state by vm.state.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(HealthTab.SYMPTOMS) }
     var addingSymptom by rememberSaveable { mutableStateOf(false) }
+    // Acceso directo "Registrar síntoma": abre la hoja apenas se muestra Salud.
+    val symptomRequested by container.symptomRequest.collectAsStateWithLifecycle()
+    LaunchedEffect(symptomRequested) {
+        if (symptomRequested) {
+            tab = HealthTab.SYMPTOMS
+            addingSymptom = true
+            container.symptomRequest.value = false
+        }
+    }
     var addingMeasurement by rememberSaveable { mutableStateOf(false) }
     var toDelete by remember { mutableStateOf<SideEffect?>(null) }
 

@@ -33,6 +33,8 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
 
     fun setAmoled(enabled: Boolean) = viewModelScope.launch { settings.setAmoled(enabled) }
 
+    fun setSimpleMode(enabled: Boolean) = viewModelScope.launch { settings.setSimpleMode(enabled) }
+
     fun setRepeat(minutes: Int, count: Int) =
         viewModelScope.launch {
             settings.setReminderRepeat(minutes, count)
@@ -43,7 +45,12 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
 
     fun setUnits(glucoseMmol: Boolean, imperial: Boolean) = viewModelScope.launch { settings.setUnits(glucoseMmol, imperial) }
 
-    fun testNotification() = container.notifier.showTest()
+    /** Aviso de prueba con el ícono y el color del primer medicamento: así se ve (y suena) un aviso real. */
+    fun testNotification() =
+        viewModelScope.launch {
+            val profile = container.settings.current().activeProfileId
+            container.notifier.showTest(container.db.medicationDao().getActiveForProfile(profile).firstOrNull())
+        }
 
     fun canPostNotifications() = container.notifier.canPost()
 

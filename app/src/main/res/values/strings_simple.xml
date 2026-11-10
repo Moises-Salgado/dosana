@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_simple_mode">Simple mode</string>
+    <string name="settings_simple_mode_hint">Large text and buttons, only today\'s doses. Ideal for older adults. To leave it, press and hold \"Exit\".</string>
+    <string name="simple_take">TAKE</string>
+    <string name="simple_taken">Taken</string>
+    <string name="simple_exit">Exit</string>
+    <string name="simple_exit_hint">Press and hold to leave simple mode</string>
+    <string name="simple_next">Next dose</string>
+    <string name="simple_now">Time to take</string>
+    <string name="simple_late">Late</string>
+    <string name="simple_all_done">All done for today!</string>
+    <string name="simple_all_done_body">You took every dose. See you tomorrow.</string>
+    <string name="simple_nothing">No doses today</string>
+    <string name="simple_today">Today\'s doses</string>
+</resources>

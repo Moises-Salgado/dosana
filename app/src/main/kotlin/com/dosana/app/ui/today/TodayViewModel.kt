@@ -55,6 +55,9 @@ data class TodayUiState(
     val week: List<DaySummary> = emptyList(),
     /** Días seguidos con todas las tomas (solo se calcula para hoy). */
     val streak: Int = 0,
+    /** Adherencia de los últimos 7 días y de los 7 anteriores (resumen semanal de los domingos). */
+    val week7: AdherenceStats = AdherenceStats.EMPTY,
+    val previousWeek7: AdherenceStats = AdherenceStats.EMPTY,
 ) {
     val isToday: Boolean get() = date == today
     val isPast: Boolean get() = date.isBefore(today)
@@ -124,6 +127,8 @@ class TodayViewModel(private val container: AppContainer) : ViewModel() {
                         DaySummary(day, Adherence.forRange(scheduled, logs, day, day, current, container.clock().zone))
                     },
                 streak = if (date == today) Adherence.streak(scheduled, logs, today, current, container.clock().zone) else 0,
+                week7 = if (date == today) Adherence.forRange(scheduled, logs, today.minusDays(6), today, current, container.clock().zone) else AdherenceStats.EMPTY,
+                previousWeek7 = if (date == today) Adherence.forRange(scheduled, logs, today.minusDays(13), today.minusDays(7), current, container.clock().zone) else AdherenceStats.EMPTY,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TodayUiState())
 

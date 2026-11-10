@@ -55,5 +55,16 @@ Origen: crítica de animaciones, colores y facilidad de uso. Hecho y probado en 
 - "Quitar animaciones" de Android apaga el movimiento decorativo (`LocalReduceMotion`).
 - Arreglos de paso: el aviso "Deshacer" se cierra a los 10 s; la tendencia del Diario ya no parte la palabra con letra grande; anillos de la semana que se llenan en cascada.
 
-Paquete 2 propuesto (pendiente): modo simple con letra grande para adultos mayores, editor por pasos con plantillas, logros de racha, resumen semanal, widget con anillo y varios tamaños, notificación con ícono y color de la pastilla, estados vacíos ilustrados, leyenda de los anillos.
+## Paquete 2 y cierre (2026-11-10, versión 3.0.0)
+
+Hecho y probado en el emulador (HONOR, extremo, tablet en inglés) y en el HONOR del usuario:
+
+- Sin Pro ni Google Play: todo disponible, sin permiso de internet (ver Decisiones).
+- Modo simple para adultos mayores (Ajustes → Apariencia).
+- Sonido propio de los avisos (selector de Android, canal versionado) y notificación con el ícono y el color de la pastilla; el aviso de prueba usa el primer medicamento.
+- Logros de racha (3–100 días) con diálogo de festejo y fila de logros en Historial (`Adherence.bestStreak`); resumen semanal los domingos; leyenda de los anillos; vibraciones distintas para tomar, omitir y deshacer; mensajes de día completo variados.
+- Editor: sugerencias de medicamentos frecuentes (`CommonMeds`, sin red) que completan presentación y concentración; concentraciones típicas como botones; "Más opciones" plegadas al crear.
+- Widget con anillo en cinco tamaños declarados (chico, ancho, mediano, alto, más alto).
+- Accesos directos del ícono: Hoy, Registrar síntoma y Mis pastillas.
+- Estados vacíos ilustrados (pastillas que flotan y destellos).
 

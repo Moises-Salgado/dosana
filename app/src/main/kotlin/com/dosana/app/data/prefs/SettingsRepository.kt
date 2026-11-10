@@ -42,6 +42,8 @@ data class AppSettings(
     val palette: AppPalette = AppPalette.DOSANA,
     /** Fondo negro puro en modo oscuro (ahorra batería en pantallas OLED). */
     val amoled: Boolean = false,
+    /** Modo simple: letra y botones grandes, solo las tomas del día (adultos mayores). */
+    val simpleMode: Boolean = false,
     /** Perfil cuyos datos se muestran (modo cuidador). */
     val activeProfileId: Long = 1,
     /** Re-aviso de una toma sin registrar cada N minutos (0 = desactivado)… */
@@ -73,6 +75,7 @@ class SettingsRepository(private val context: Context) {
         val dynamic = booleanPreferencesKey("dynamic_color")
         val palette = stringPreferencesKey("palette")
         val amoled = booleanPreferencesKey("amoled")
+        val simpleMode = booleanPreferencesKey("simple_mode")
         val activeProfile = longPreferencesKey("active_profile")
         val repeatMinutes = intPreferencesKey("reminder_repeat_minutes")
         val repeatCount = intPreferencesKey("reminder_repeat_count")
@@ -101,6 +104,7 @@ class SettingsRepository(private val context: Context) {
                     p[Keys.palette]?.let { name -> AppPalette.entries.firstOrNull { it.name == name } }
                         ?: if (p[Keys.dynamic] == true) AppPalette.DYNAMIC else AppPalette.DOSANA,
                 amoled = p[Keys.amoled] ?: false,
+                simpleMode = p[Keys.simpleMode] ?: false,
                 activeProfileId = p[Keys.activeProfile] ?: 1L,
                 reminderRepeatMinutes = p[Keys.repeatMinutes] ?: 15,
                 reminderRepeatCount = p[Keys.repeatCount] ?: 2,
@@ -130,6 +134,8 @@ class SettingsRepository(private val context: Context) {
         }
 
     suspend fun setAmoled(enabled: Boolean) = context.dataStore.edit { it[Keys.amoled] = enabled }
+
+    suspend fun setSimpleMode(enabled: Boolean) = context.dataStore.edit { it[Keys.simpleMode] = enabled }
 
     suspend fun setActiveProfile(id: Long) = context.dataStore.edit { it[Keys.activeProfile] = id }
 

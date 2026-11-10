@@ -1,5 +1,13 @@
 package com.dosana.app.ui.medication
 
+import com.dosana.app.domain.CommonMeds
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.draw.rotate
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -131,6 +139,8 @@ fun MedicationEditorScreen(
     var timeDialog by remember { mutableStateOf<Int?>(null) } // índice a editar; -1 = nuevo
     var dateDialog by remember { mutableStateOf<String?>(null) } // "start" | "end" | "taper"
     var confirmDelete by remember { mutableStateOf(false) }
+    // Al crear, las opciones menos usadas empiezan plegadas; al editar, todo a la vista.
+    var advanced by rememberSaveable { mutableStateOf(medicationId != 0L) }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),
@@ -169,17 +179,51 @@ fun MedicationEditorScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PillBadge(colorIndex = f.colorIndex, form = f.form, icon = f.icon, size = 60.dp)
                 Spacer(Modifier.width(16.dp))
-                OutlinedTextField(
-                    value = f.name,
-                    onValueChange = { v -> vm.update { it.copy(name = v) } },
-                    label = { Text(stringResource(R.string.editor_name)) },
-                    placeholder = { Text(stringResource(R.string.editor_name_hint)) },
-                    singleLine = true,
-                    isError = errors && f.nameError,
-                    supportingText = if (errors && f.nameError) ({ Text(stringResource(R.string.editor_name_error)) }) else null,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                // Al escribir, sugiere medicamentos frecuentes; elegir uno completa la presentación y la concentración.
+                val suggestions = remember(f.name) { CommonMeds.search(f.name) }
+                var suggest by remember { mutableStateOf(false) }
+                ExposedDropdownMenuBox(
+                    expanded = suggest && suggestions.isNotEmpty(),
+                    onExpandedChange = { suggest = it },
                     modifier = Modifier.weight(1f),
-                )
+                ) {
+                    OutlinedTextField(
+                        value = f.name,
+                        onValueChange = { v ->
+                            vm.update { it.copy(name = v) }
+                            suggest = true
+                        },
+                        label = { Text(stringResource(R.string.editor_name)) },
+                        placeholder = { Text(stringResource(R.string.editor_name_hint)) },
+                        singleLine = true,
+                        isError = errors && f.nameError,
+                        supportingText = if (errors && f.nameError) ({ Text(stringResource(R.string.editor_name_error)) }) else null,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                        modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
+                    )
+                    ExposedDropdownMenu(expanded = suggest && suggestions.isNotEmpty(), onDismissRequest = { suggest = false }) {
+                        suggestions.forEach { med ->
+                            DropdownMenuItem(
+                                text = {
+                                    Column {
+                                        Text(med.name(), style = MaterialTheme.typography.bodyLarge)
+                                        Text(
+                                            med.form.label() + " · " + med.strengthLabels().joinToString(" · "),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                },
+                                onClick = {
+                                    vm.update {
+                                        it.copy(name = med.name(), form = med.form, strength = it.strength.ifBlank { med.strengthLabels().first() })
+                                    }
+                                    suggest = false
+                                },
+                            )
+                        }
+                    }
+                }
             }
             OutlinedTextField(
                 value = f.strength,
@@ -189,6 +233,14 @@ fun MedicationEditorScreen(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
+            val known = remember(f.name) { CommonMeds.find(f.name) }
+            if (known != null && known.strengths.size > 1) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    known.strengthLabels().forEach { s ->
+                        FilterChip(selected = f.strength.equals(s, ignoreCase = true), onClick = { vm.update { it.copy(strength = s) } }, label = { Text(s, maxLines = 1) })
+                    }
+                }
+            }
 
             FormSection(stringResource(R.string.editor_form)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -215,9 +267,6 @@ fun MedicationEditorScreen(
 
             ScheduleSection(vm, errors, onEditTime = { timeDialog = it })
 
-            AnimatedVisibility(visible = !f.isAsNeeded) {
-                TaperSection(vm, onAdd = { dateDialog = "taper" })
-            }
 
             val presets = stringArrayResource(R.array.instruction_presets)
             FormSection(stringResource(R.string.editor_instructions)) {
@@ -236,24 +285,6 @@ fun MedicationEditorScreen(
                     label = { Text(stringResource(R.string.editor_other_instructions)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
-            }
-
-            FormSection(stringResource(R.string.editor_duration), hint = if (f.dateError) stringResource(R.string.editor_date_error) else null) {
-                OutlinedButton(onClick = { dateDialog = "start" }, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Rounded.Event, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.editor_start, Dates.full(f.startDate)))
-                }
-                SwitchRow(stringResource(R.string.editor_has_end), checked = f.endDate != null) { on ->
-                    vm.update { it.copy(endDate = if (on) it.startDate.plusDays(13) else null) }
-                }
-                f.endDate?.let { end ->
-                    OutlinedButton(onClick = { dateDialog = "end" }, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Rounded.Event, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.editor_end, Dates.full(end)))
-                    }
-                }
             }
 
             FormSection(stringResource(R.string.editor_inventory)) {
@@ -307,6 +338,31 @@ fun MedicationEditorScreen(
                 }
             }
 
+            AdvancedToggle(expanded = advanced || f.dateError, onToggle = { advanced = !advanced })
+            AnimatedVisibility(visible = advanced || f.dateError) {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            FormSection(stringResource(R.string.editor_duration), hint = if (f.dateError) stringResource(R.string.editor_date_error) else null) {
+                OutlinedButton(onClick = { dateDialog = "start" }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Rounded.Event, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.editor_start, Dates.full(f.startDate)))
+                }
+                SwitchRow(stringResource(R.string.editor_has_end), checked = f.endDate != null) { on ->
+                    vm.update { it.copy(endDate = if (on) it.startDate.plusDays(13) else null) }
+                }
+                f.endDate?.let { end ->
+                    OutlinedButton(onClick = { dateDialog = "end" }, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Rounded.Event, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.editor_end, Dates.full(end)))
+                    }
+                }
+            }
+
+            AnimatedVisibility(visible = !f.isAsNeeded) {
+                TaperSection(vm, onAdd = { dateDialog = "taper" })
+            }
+
             val iconName =
                 if (f.icon == PillIcon.AUTO) stringResource(R.string.editor_icon_auto, f.icon.resolve(f.form).label().lowercase()) else f.icon.label().lowercase()
             FormSection(stringResource(R.string.editor_icon_color), hint = stringResource(R.string.editor_icon_current, iconName)) {
@@ -343,6 +399,8 @@ fun MedicationEditorScreen(
                 minLines = 2,
                 modifier = Modifier.fillMaxWidth(),
             )
+            }
+            }
 
             if (medicationId != 0L) {
                 SwitchRow(stringResource(R.string.editor_active), stringResource(R.string.editor_active_hint), checked = f.active) { on -> vm.update { it.copy(active = on) } }
@@ -529,6 +587,27 @@ private fun ScheduleSection(vm: MedicationEditorViewModel, errors: Boolean, onEd
                     }
                 }
             }
+        }
+    }
+}
+
+/** Fila que despliega o pliega las opciones menos usadas. */
+@Composable
+private fun AdvancedToggle(expanded: Boolean, onToggle: () -> Unit) {
+    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "advancedChevron")
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).clickable(onClick = onToggle),
+    ) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(if (expanded) R.string.editor_fewer_options else R.string.editor_more_options), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.editor_more_options_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(Icons.Rounded.ExpandMore, contentDescription = null, modifier = Modifier.rotate(rotation))
         }
     }
 }

@@ -11,6 +11,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -83,6 +86,8 @@ data class HistoryUiState(
     val monthStats: AdherenceStats = AdherenceStats.EMPTY,
     /** Días seguidos con todas las tomas, terminando hoy (o ayer si hoy aún no se completa). */
     val streak: Int = 0,
+    /** Racha más larga de los últimos meses: decide qué logros están ganados. */
+    val best: Int = 0,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -111,6 +116,7 @@ class HistoryViewModel(private val container: AppContainer) : ViewModel() {
                         days = days,
                         monthStats = Adherence.forRange(scheduled, logs, m.atDay(1), last, now, zone),
                         streak = Adherence.streak(scheduled, logs, today, now, zone),
+                        best = Adherence.bestStreak(scheduled, logs, today, now, zone),
                     )
                 }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HistoryUiState())
@@ -204,7 +210,44 @@ private fun SummaryCard(state: HistoryUiState) {
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
+            Achievements(state.best)
         }
+    }
+}
+
+/** Logros por racha: los ganados con color y trofeo; los que faltan, tenues. */
+@Composable
+private fun Achievements(best: Int) {
+    val goals = listOf(3, 7, 14, 30, 60, 100)
+    val gold = Color(0xFFFFB300)
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(R.string.history_achievements), style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            goals.forEach { days ->
+                val won = best >= days
+                Surface(
+                    color = if (won) gold.copy(alpha = 0.22f) else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.06f),
+                    shape = CircleShape,
+                ) {
+                    Row(Modifier.padding(start = 8.dp, end = 12.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Rounded.EmojiEvents,
+                            contentDescription = null,
+                            tint = if (won) gold else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.35f),
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            pluralStringResource(R.plurals.achievement_days, days, days),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (won) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.5f),
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
+        if (best > 0) Text(stringResource(R.string.history_best, Dates.dayCount(best)), style = MaterialTheme.typography.bodySmall)
     }
 }
 

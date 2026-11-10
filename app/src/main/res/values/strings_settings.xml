@@ -101,4 +101,9 @@
     <string name="settings_privacy_desc">What Dosana stores and what it never sends</string>
     <string name="privacy_title">Your privacy</string>
     <string name="privacy_body">• Your medications, doses, symptoms, journal and measurements are stored only on this phone. Dosana has no servers or accounts and does not include ads, analytics or trackers.\n\n• Data leaves the phone only when you decide: when you share the doctor report or export a backup. Encrypted backups can only be opened with your password.\n\n• Dosana has no internet permission: it cannot send anything on its own.\n\n• Android may include the app in your device backup (Google account) if you have it turned on.\n\n• You can delete everything at any time from Settings → Data, or by uninstalling the app.</string>
+    <string name="settings_sound">Reminder sound</string>
+    <string name="settings_sound_default">Phone default</string>
+    <string name="settings_sound_silent">Silent (vibrate only)</string>
+    <string name="settings_sound_custom">Custom sound</string>
+    <string name="settings_sound_hint">Pick a phone tone or add one of your own audio files. Try it with \"Send test notification\".</string>
 </resources>

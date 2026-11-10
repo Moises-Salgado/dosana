@@ -8,7 +8,6 @@
         <item quantity="other">%1$d de %2$d tomas</item>
         <item quantity="many">%1$d de %2$d tomas</item>
     </plurals>
-    <string name="msg_complete">¡Completaste todas tus tomas de hoy!</string>
     <string name="msg_next">Próxima: %1$s a las %2$s</string>
     <string name="msg_late">Tienes tomas atrasadas por registrar.</string>
     <string name="msg_rest">Descansa: hoy no hay tomas programadas.</string>
@@ -83,4 +82,35 @@
     </plurals>
     <string name="adherence_to_take_today">por tomar hoy</string>
     <string name="adherence_to_take_day">por tomar ese día</string>
+    <string name="week_summary_title">Tu semana</string>
+    <string name="week_better">Mejor que la semana anterior (+%1$d puntos)</string>
+    <string name="week_worse">Un poco menos que la semana anterior (−%1$d puntos)</string>
+    <string name="week_same">Igual que la semana anterior</string>
+    <string name="week_summary_close">Cerrar resumen</string>
+    <string name="legend_complete">Todas</string>
+    <string name="legend_partial">La mitad o más</string>
+    <string name="legend_low">Menos de la mitad</string>
+    <string name="milestone_ok">¡Genial!</string>
+    <plurals name="week_summary_doses">
+        <item quantity="one">%1$d de %2$d toma registrada</item>
+        <item quantity="other">%1$d de %2$d tomas registradas</item>
+        <item quantity="many">%1$d de %2$d tomas registradas</item>
+    </plurals>
+    <plurals name="milestone_title">
+        <item quantity="one">¡%1$d día seguido!</item>
+        <item quantity="other">¡%1$d días seguidos!</item>
+        <item quantity="many">¡%1$d días seguidos!</item>
+    </plurals>
+    <plurals name="milestone_body">
+        <item quantity="one">Tomaste todas tus dosis %1$d día sin fallar. ¡Sigue así!</item>
+        <item quantity="other">Tomaste todas tus dosis %1$d días sin fallar. ¡Sigue así!</item>
+        <item quantity="many">Tomaste todas tus dosis %1$d días sin fallar. ¡Sigue así!</item>
+    </plurals>
+    <string-array name="msg_complete_variants">
+        <item>¡Completaste todas tus tomas de hoy!</item>
+        <item>¡Día completo! Bien hecho.</item>
+        <item>Todo tomado. Tu constancia se nota.</item>
+        <item>Listo por hoy. Cuidarte también es esto.</item>
+        <item>Todas las tomas registradas. ¡Hasta mañana!</item>
+    </string-array>
 </resources>

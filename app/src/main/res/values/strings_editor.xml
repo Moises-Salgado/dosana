@@ -73,4 +73,7 @@
         <item>With plenty of water</item>
         <item>Do not chew</item>
     </string-array>
+    <string name="editor_more_options">More options</string>
+    <string name="editor_fewer_options">Fewer options</string>
+    <string name="editor_more_options_hint">Duration, changing dose, icon, color and notes</string>
 </resources>

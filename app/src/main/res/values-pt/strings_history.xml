@@ -12,4 +12,11 @@
     <string name="history_hint">Toque em um dia para ver ou registrar as doses.</string>
     <string name="history_prev">Mês anterior</string>
     <string name="history_next">Próximo mês</string>
+    <string name="history_achievements">Conquistas</string>
+    <string name="history_best">Melhor sequência: %1$s</string>
+    <plurals name="achievement_days">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="other">%1$d dias</item>
+        <item quantity="many">%1$d dias</item>
+    </plurals>
 </resources>
