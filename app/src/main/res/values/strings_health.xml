@@ -13,8 +13,6 @@
     <string name="health_patterns_title">Patterns found</string>
     <string name="health_pattern_item">%1$s appeared %2$d of %3$d times within %4$d h after %5$s</string>
     <string name="health_patterns_note">A pattern isn’t proof of cause. Mention it to your doctor; don’t stop a medication on your own.</string>
-    <string name="health_patterns_locked">Dosana Pro finds symptoms that repeat after a medication.</string>
-    <string name="health_unlock">See Pro</string>
     <string name="health_ongoing">Ongoing</string>
     <string name="health_lasted">Lasted %1$s</string>
     <string name="health_it_ended">It’s gone</string>
@@ -68,7 +66,6 @@
         <item quantity="one">%1$d reading</item>
         <item quantity="other">%1$d readings</item>
     </plurals>
-    <string name="vitals_chart_locked">Charts and trends with Dosana Pro</string>
     <string name="vitals_reference">General adult reference ranges. Your doctor sets your personal targets.</string>
     <string name="vitals_critical_title">This value needs attention</string>
     <string name="vitals_critical_body">If you feel unwell or the value repeats, contact your doctor or emergency services.</string>

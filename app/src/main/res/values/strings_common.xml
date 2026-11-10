@@ -35,7 +35,6 @@
     <string name="profiles_delete_body">All of their medications, history, symptoms and measurements will be deleted. This can\'t be undone.</string>
     <string name="profiles_active">Active</string>
     <string name="profiles_switch">Switch to this profile</string>
-    <string name="pro_badge">PRO</string>
     <string name="disclaimer_short">Dosana records and calculates; it doesn\'t replace your doctor\'s advice.</string>
     <string name="date_today">Today</string>
 </resources>

@@ -75,7 +75,6 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dosana.app.R
-import com.dosana.app.billing.ProFeature
 import com.dosana.app.data.db.Severity
 import com.dosana.app.domain.AdherenceTrend
 import com.dosana.app.domain.ClinicalReport
@@ -110,7 +109,6 @@ fun DoctorScreen(onOpenSettings: () -> Unit) {
     val container = appContainer()
     val vm: DoctorViewModel = viewModel { DoctorViewModel(container) }
     val state by vm.state.collectAsStateWithLifecycle()
-    val pro by container.pro.state.collectAsStateWithLifecycle()
     val report = state.report
     var pickingRange by rememberSaveable { mutableStateOf(false) }
 
@@ -135,7 +133,7 @@ fun DoctorScreen(onOpenSettings: () -> Unit) {
             }
         }
         if (report != null) {
-            item { ShareActions(state, report, withCharts = pro.isPro || container.pro.has(ProFeature.PDF_CHARTS)) }
+            item { ShareActions(state, report) }
             item { ReportDocument(report, state.units, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
         }
     }
@@ -191,7 +189,7 @@ private fun PeriodCard(period: ReportPeriod, onPreset: (PeriodPreset) -> Unit, o
 }
 
 @Composable
-private fun ShareActions(state: DoctorUiState, report: ClinicalReport, withCharts: Boolean) {
+private fun ShareActions(state: DoctorUiState, report: ClinicalReport) {
     val context = LocalContext.current
     val text = state.text
     val profile = state.profile
@@ -229,9 +227,9 @@ private fun ShareActions(state: DoctorUiState, report: ClinicalReport, withChart
                                 context = context,
                                 report = report,
                                 reportText = text,
-                                measurements = if (withCharts) state.measurements else emptyList(),
+                                measurements = state.measurements,
                                 units = state.units,
-                                withCharts = withCharts,
+                                withCharts = true,
                                 fileStem = ReportPdf.fileStem(profile.name, report.to),
                             )
                         ReportPdf.share(context, file, subject)
@@ -248,14 +246,6 @@ private fun ShareActions(state: DoctorUiState, report: ClinicalReport, withChart
                 Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 FitText(stringResource(R.string.share_more), style = MaterialTheme.typography.labelLarge)
-            }
-        }
-        if (!withCharts) {
-            val nav = LocalNavActions.current
-            TextButton(onClick = nav.openPro, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                Icon(Icons.Rounded.WorkspacePremium, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.pdf_charts_pro), style = MaterialTheme.typography.labelLarge)
             }
         }
     }

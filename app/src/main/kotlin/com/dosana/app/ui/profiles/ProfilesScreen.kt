@@ -42,7 +42,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dosana.app.R
-import com.dosana.app.billing.ProFeature
 import com.dosana.app.data.db.Profile
 import com.dosana.app.ui.LocalNavActions
 import com.dosana.app.ui.appContainer
@@ -74,7 +73,7 @@ fun ProfilesScreen(onBack: () -> Unit) {
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = { if (container.pro.has(ProFeature.CAREGIVER)) adding = true else nav.openPro() },
+                onClick = { adding = true },
                 icon = { Icon(Icons.Rounded.PersonAdd, contentDescription = null) },
                 text = { Text(stringResource(R.string.profile_add)) },
             )

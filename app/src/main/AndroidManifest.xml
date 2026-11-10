@@ -8,10 +8,12 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <!--
-      INTERNET y ACCESS_NETWORK_STATE los agrega Google Play Billing (diagnóstico de compras de Google).
-      El código de Dosana nunca usa la red: los datos de salud no salen del teléfono.
+      Dosana no usa internet: los datos de salud no salen del teléfono salvo que el usuario comparta
+      el reporte o un respaldo. Si alguna biblioteca pidiera acceso a la red, se quita aquí.
       WorkManager (widget) trae FOREGROUND_SERVICE, que no usamos: se quita para no declarar servicios en primer plano.
     -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
 
     <!-- Compartir el reporte: WhatsApp (wa.me), correo y cualquier app. -->

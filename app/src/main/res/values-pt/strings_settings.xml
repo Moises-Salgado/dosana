@@ -78,7 +78,6 @@
     <string name="backup_password_title">Proteger com senha?</string>
     <string name="backup_password_body">Com senha, o arquivo fica criptografado (AES-256). Sem a senha não é possível restaurar: guarde-a bem.</string>
     <string name="backup_password">Senha (opcional)</string>
-    <string name="backup_password_pro">Backups criptografados fazem parte do Dosana Pro.</string>
     <string name="backup_continue">Continuar</string>
     <string name="backup_restore_title">Substituir todos os dados?</string>
     <string name="backup_restore_body">Os dados deste celular serão substituídos pelos do backup. Não é possível desfazer.</string>
@@ -90,10 +89,6 @@
     <string name="backup_error_file">Este arquivo não é um backup do Dosana.</string>
     <string name="backup_error_newer">Este backup é de uma versão mais nova do Dosana. Atualize o app primeiro.</string>
     <string name="backup_error_io">Não foi possível ler ou gravar o arquivo.</string>
-    <string name="settings_pro">Dosana Pro</string>
-    <string name="settings_pro_active">Pro está ativo. Obrigado por apoiar o Dosana!</string>
-    <string name="settings_pro_inactive">Modo cuidador, gráficos, padrões, backups criptografados e mais.</string>
-    <string name="settings_pro_action">Ver Dosana Pro</string>
     <string name="settings_data">Dados</string>
     <string name="settings_data_hint">Tudo fica salvo só neste celular.</string>
     <string name="settings_sample">Carregar dados de exemplo (depuração)</string>
@@ -107,5 +102,5 @@
     <string name="settings_privacy">Privacidade</string>
     <string name="settings_privacy_desc">O que o Dosana guarda e o que nunca envia</string>
     <string name="privacy_title">Sua privacidade</string>
-    <string name="privacy_body">• Seus remédios, doses, sintomas, diário e medições ficam só neste celular. O Dosana não tem servidores nem contas e não inclui anúncios, análises ou rastreadores.\n\n• Os dados só saem do celular quando você decide: ao compartilhar o relatório médico ou ao exportar um backup. Backups criptografados só abrem com a sua senha.\n\n• As compras do Dosana Pro são processadas pelo Google Play. A biblioteca de faturamento do Google Play pode se conectar ao Google para concluir e verificar a compra; ela nunca recebe seus dados de saúde.\n\n• O Android pode incluir o app no backup do aparelho (conta Google) se ele estiver ativado.\n\n• Você pode apagar tudo quando quiser em Ajustes → Dados, ou desinstalando o app.</string>
+    <string name="privacy_body">• Seus remédios, doses, sintomas, diário e medições ficam só neste celular. O Dosana não tem servidores nem contas e não inclui anúncios, análises ou rastreadores.\n\n• Os dados só saem do celular quando você decide: ao compartilhar o relatório médico ou ao exportar um backup. Backups criptografados só abrem com a sua senha.\n\n• O Dosana não tem permissão de internet: não pode enviar nada por conta própria.\n\n• O Android pode incluir o app no backup do aparelho (conta Google) se ele estiver ativado.\n\n• Você pode apagar tudo quando quiser em Ajustes → Dados, ou desinstalando o app.</string>
 </resources>

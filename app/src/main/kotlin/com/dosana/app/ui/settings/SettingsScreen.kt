@@ -100,7 +100,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dosana.app.BuildConfig
 import com.dosana.app.R
-import com.dosana.app.billing.ProFeature
 import com.dosana.app.data.BackupException
 import com.dosana.app.data.db.Profile
 import com.dosana.app.data.prefs.AppPalette
@@ -113,9 +112,7 @@ import com.dosana.app.ui.LocalNavActions
 import com.dosana.app.ui.appContainer
 import com.dosana.app.ui.components.ChoiceSegments
 import com.dosana.app.ui.components.FitText
-import com.dosana.app.ui.isFree
 import com.dosana.app.ui.label
-import com.dosana.app.ui.profiles.ProBadge
 import com.dosana.app.ui.reminders.Reliability
 import com.dosana.app.ui.theme.colorSchemeFor
 import com.dosana.app.ui.theme.isAppInDarkTheme
@@ -132,7 +129,6 @@ fun SettingsScreen(onBack: () -> Unit) {
     val vm: SettingsViewModel = viewModel { SettingsViewModel(container) }
     val settings by vm.state.collectAsStateWithLifecycle()
     val profile by vm.profile.collectAsStateWithLifecycle()
-    val pro by container.pro.state.collectAsStateWithLifecycle()
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),
@@ -152,12 +148,11 @@ fun SettingsScreen(onBack: () -> Unit) {
         ) {
             profile?.let { ProfileSection(it, vm::saveProfile) }
             RemindersSection(current, vm)
-            AppearanceSection(current, vm, isPro = pro.isPro)
+            AppearanceSection(current, vm)
             LanguageSection()
             UnitsSection(current, vm)
             CurrencySection(current, vm)
-            BackupSection(current, vm, encryptionAllowed = pro.isPro || container.pro.has(ProFeature.ENCRYPTED_BACKUP))
-            ProSection(isPro = pro.isPro)
+            BackupSection(current, vm)
             PrivacySection()
             DataSection(vm)
             Text(
@@ -333,7 +328,7 @@ private fun RemindersSection(settings: AppSettings, vm: SettingsViewModel) {
 }
 
 @Composable
-private fun AppearanceSection(settings: AppSettings, vm: SettingsViewModel, isPro: Boolean) {
+private fun AppearanceSection(settings: AppSettings, vm: SettingsViewModel) {
     val nav = LocalNavActions.current
     val dark = isAppInDarkTheme(settings.themeMode)
     SettingsCard(stringResource(R.string.settings_appearance)) {
@@ -361,9 +356,8 @@ private fun AppearanceSection(settings: AppSettings, vm: SettingsViewModel, isPr
             val cell = (maxWidth - gap * (columns - 1)) / columns
             FlowRow(horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = columns) {
                 palettes.forEach { palette ->
-                    val locked = !isPro && !palette.isFree
-                    PaletteSwatch(palette, dark, selected = settings.palette == palette, locked = locked, width = cell) {
-                        if (locked) nav.openPro() else vm.setPalette(palette)
+                    PaletteSwatch(palette, dark, selected = settings.palette == palette, width = cell) {
+                        vm.setPalette(palette)
                     }
                 }
             }
@@ -376,7 +370,7 @@ private fun AppearanceSection(settings: AppSettings, vm: SettingsViewModel, isPr
 
 /** Muestra circular de una paleta: primario arriba y contenedores secundario y terciario abajo. */
 @Composable
-private fun PaletteSwatch(palette: AppPalette, dark: Boolean, selected: Boolean, locked: Boolean, width: Dp, onClick: () -> Unit) {
+private fun PaletteSwatch(palette: AppPalette, dark: Boolean, selected: Boolean, width: Dp, onClick: () -> Unit) {
     val scheme = colorSchemeFor(palette, dark)
     val ring by animateColorAsState(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, label = "swatchRing")
     val scale by animateFloatAsState(if (selected) 1f else 0.9f, spring(dampingRatio = 0.55f), label = "swatchScale")
@@ -400,9 +394,9 @@ private fun PaletteSwatch(palette: AppPalette, dark: Boolean, selected: Boolean,
                 drawArc(scheme.secondaryContainer, startAngle = 90f, sweepAngle = 90f, useCenter = true)
                 drawArc(scheme.tertiaryContainer, startAngle = 0f, sweepAngle = 90f, useCenter = true)
             }
-            androidx.compose.animation.AnimatedVisibility(visible = selected || locked, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
+            androidx.compose.animation.AnimatedVisibility(visible = selected, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
                 Box(Modifier.size(24.dp).clip(CircleShape).background(scheme.onPrimary), contentAlignment = Alignment.Center) {
-                    Icon(if (locked) Icons.Rounded.Lock else Icons.Rounded.Check, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Rounded.Check, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(14.dp))
                 }
             }
         }
@@ -452,7 +446,7 @@ private fun CurrencySection(settings: AppSettings, vm: SettingsViewModel) {
 }
 
 @Composable
-private fun BackupSection(settings: AppSettings, vm: SettingsViewModel, encryptionAllowed: Boolean) {
+private fun BackupSection(settings: AppSettings, vm: SettingsViewModel) {
     val context = LocalContext.current
     var askPassword by remember { mutableStateOf(false) }
     var password by rememberSaveable { mutableStateOf("") }
@@ -519,17 +513,9 @@ private fun BackupSection(settings: AppSettings, vm: SettingsViewModel, encrypti
                         onValueChange = { password = it },
                         label = { Text(stringResource(R.string.backup_password)) },
                         singleLine = true,
-                        enabled = encryptionAllowed,
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    if (!encryptionAllowed) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            ProBadge()
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.backup_password_pro), style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
                 }
             },
             confirmButton = {
@@ -581,23 +567,6 @@ private fun BackupSection(settings: AppSettings, vm: SettingsViewModel, encrypti
             },
             dismissButton = { TextButton(onClick = { importPasswordNeeded = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
-    }
-}
-
-@Composable
-private fun ProSection(isPro: Boolean) {
-    val nav = LocalNavActions.current
-    SettingsCard(stringResource(R.string.settings_pro)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.WorkspacePremium, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
-            Spacer(Modifier.width(10.dp))
-            Text(
-                stringResource(if (isPro) R.string.settings_pro_active else R.string.settings_pro_inactive),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f),
-            )
-        }
-        if (!isPro) FilledTonalButton(onClick = nav.openPro, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_pro_action)) }
     }
 }
 

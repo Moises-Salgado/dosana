@@ -75,7 +75,6 @@ import com.dosana.app.ui.health.HealthScreen
 import com.dosana.app.ui.history.HistoryScreen
 import com.dosana.app.ui.medication.MedicationEditorScreen
 import com.dosana.app.ui.pills.PillsScreen
-import com.dosana.app.ui.pro.ProScreen
 import com.dosana.app.ui.profiles.ProfilesScreen
 import com.dosana.app.ui.reminders.RemindersGuideScreen
 import com.dosana.app.ui.settings.SettingsScreen
@@ -95,8 +94,6 @@ import kotlinx.serialization.Serializable
 @Serializable object HistoryRoute
 
 @Serializable object RemindersGuideRoute
-
-@Serializable object ProRoute
 
 @Serializable object ProfilesRoute
 
@@ -143,7 +140,6 @@ fun DosanaRoot(
     val actions =
         remember(nav) {
             NavActions(
-                openPro = { nav.navigate(ProRoute) },
                 openProfiles = { nav.navigate(ProfilesRoute) },
                 openSettings = { nav.navigate(SettingsRoute) },
                 openHistory = { nav.navigate(HistoryRoute) },
@@ -245,7 +241,6 @@ private fun DosanaNavHost(nav: NavHostController, modifier: Modifier) {
         composable<SettingsRoute>(enterTransition = { slideIn }, popExitTransition = { slideOut }) { SettingsScreen(onBack = { nav.popBackStack() }) }
         composable<HistoryRoute>(enterTransition = { slideIn }, popExitTransition = { slideOut }) { HistoryScreen(onBack = { nav.popBackStack() }) }
         composable<RemindersGuideRoute>(enterTransition = { slideIn }, popExitTransition = { slideOut }) { RemindersGuideScreen(onBack = { nav.popBackStack() }) }
-        composable<ProRoute>(enterTransition = { slideIn }, popExitTransition = { slideOut }) { ProScreen(onBack = { nav.popBackStack() }) }
         composable<ProfilesRoute>(enterTransition = { slideIn }, popExitTransition = { slideOut }) { ProfilesScreen(onBack = { nav.popBackStack() }) }
     }
 }

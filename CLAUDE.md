@@ -1,6 +1,6 @@
 # Dosana
 
-App Android (Kotlin + Compose) de gestión de medicamentos (antes FarmaTrack, paquete `com.dosana.app`): tomas del día con horarios flexibles, historial, inventario y gasto, Salud (síntomas, diario, mediciones, patrones), reporte médico con PDF, perfiles de cuidador, respaldo, widget y Dosana Pro. Sin IA. Detalle funcional en [README.md](README.md); plan y decisiones en [docs/plan-dosana.md](docs/plan-dosana.md); ficha y trámites de Google Play en [docs/play-store/](docs/play-store/).
+App Android (Kotlin + Compose) de gestión de medicamentos (antes FarmaTrack, paquete `com.dosana.app`): tomas del día con horarios flexibles, historial, inventario y gasto, Salud (síntomas, diario, mediciones, patrones), reporte médico con PDF, perfiles de cuidador, respaldo y widget. Sin IA, sin compras y sin Google Play: se reparte como APK. Detalle funcional en [README.md](README.md); plan y decisiones en [docs/plan-dosana.md](docs/plan-dosana.md).
 
 ## Comandos
 
@@ -9,8 +9,7 @@ Gradle necesita JDK 21: `export JAVA_HOME="/c/Program Files/Android/Android Stud
 - Pruebas: `./gradlew testDebugUnitTest`
 - APK debug: `./gradlew assembleDebug` → `%LOCALAPPDATA%\dosana-build\app\outputs\apk\debug\` (carpeta definida por `dosana.buildRoot` en `local.properties`; sin esa clave, `app/build`)
 - Instalar: `./gradlew installDebug`
-- Google Play: `./gradlew bundleRelease` → `...\dosana-build\app\outputs\bundle\release\app-release.aab`. Firma con la llave de subida definida en `keystore.properties` (raíz, ignorado) o `%USERPROFILE%\.dosana\keystore.properties`; sin ella el release sale sin firmar. R8 y `shrinkResources` activos: subir también `mapping.txt`.
-- APK para pasar a otras personas (fuera de Google Play): `./gradlew assembleShare` → `...\dosana-build\app\outputs\apk\share\app-share.apk`. Igual al release, firmado con la misma llave y con Pro desbloqueado (`BuildConfig.UNLOCK_PRO`). Para actualizar sin perder datos, subir `versionCode` y firmar siempre con la misma llave.
+- APK para usar y compartir: `./gradlew assembleRelease` → `...\dosana-build\app\outputs\apk\release\app-release.apk`. Firma con la llave de `keystore.properties` (raíz, ignorado) o `%USERPROFILE%\.dosana\keystore.properties`; sin ella sale sin firmar. Para que una versión nueva se instale encima sin perder datos: `versionCode` mayor y siempre la misma llave. R8 y `shrinkResources` activos (guardar `mapping.txt` de cada versión para leer errores).
 - CI: `.github/workflows/ci.yml` (pruebas, lint y release sin firmar).
 
 ## Reglas del proyecto
@@ -19,10 +18,10 @@ Gradle necesita JDK 21: `export JAVA_HOME="/c/Program Files/Android/Android Stud
 - Todo cambio de tomas o stock pasa por `TreatmentService`, que llama a `ReminderScheduler.reconcile()` (idempotente: una alarma pendiente para tomas, otra para seguimiento de síntomas). `ReminderPlan` calcula avisos y re-avisos de forma determinista.
 - El stock solo baja al confirmar una toma. Las cantidades admiten fracciones (`Double`, redondeo a centésimas).
 - Los precios se guardan en centésimas, sea cual sea la moneda (`MoneyFormat`).
-- Privacidad: el código de Dosana nunca usa la red; los datos solo salen cuando el usuario comparte el reporte o exporta un respaldo. INTERNET y ACCESS_NETWORK_STATE los agrega Google Play Billing: no afirmar "sin internet" en textos ni en la ficha. No agregar analítica, anuncios ni SDK que envíen datos.
+- Privacidad: Dosana no tiene permiso de internet (el manifiesto quita INTERNET y ACCESS_NETWORK_STATE aunque una biblioteca los pida); los datos solo salen cuando el usuario comparte el reporte o exporta un respaldo. No agregar analítica, anuncios, compras ni SDK que usen la red.
 - Todo dato pertenece a un perfil (`profileId`); las pantallas leen el perfil activo de `SettingsRepository`.
 - Un cambio de entidades de Room sube la versión de `AppDatabase` y agrega su migración (los esquemas se exportan en `app/schemas`). Versión actual: 4.
-- Funciones Pro: `ProRepository.has(ProFeature.X)`; en debug todo está desbloqueado.
+- No hay funciones de pago: todo está disponible para todos.
 - Textos de UI en `res/values*/strings_<pantalla>.xml`: inglés en `values/` (respaldo mundial), español en `values-es/`, portugués en `values-pt/`. Cantidades con `<plurals>`, nunca "(s)". Textos del dominio y del reporte en tablas de Kotlin (`domain/Labels.kt`, `Report.kt`) según `Lang.current()`.
 - Código e identificadores en inglés.
 

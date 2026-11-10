@@ -58,7 +58,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             val loaded by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
             val medicationCount by container.db.medicationDao().observeCount().collectAsStateWithLifecycle(initialValue = null)
-            val pro by container.pro.state.collectAsStateWithLifecycle()
             val settings = loaded ?: AppSettings()
             // Íconos de la barra de estado claros u oscuros según el tema de la app, no el del sistema.
             val dark = isAppInDarkTheme(settings.themeMode)
@@ -72,10 +71,7 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 onDispose { }
             }
-            // Las paletas adicionales son de Dosana Pro; sin Pro se usa la de la marca.
-            val palette =
-                if (pro.isPro || settings.palette == AppPalette.DOSANA || settings.palette == AppPalette.DYNAMIC) settings.palette else AppPalette.DOSANA
-            DosanaTheme(themeMode = settings.themeMode, palette = palette, amoled = settings.amoled) {
+            DosanaTheme(themeMode = settings.themeMode, palette = settings.palette, amoled = settings.amoled) {
                 Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize()) {
                     if (loaded != null && medicationCount != null) SideEffect { contentReady = true }
                     when {

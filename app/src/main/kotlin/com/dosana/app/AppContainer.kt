@@ -1,7 +1,6 @@
 package com.dosana.app
 
 import android.content.Context
-import com.dosana.app.billing.ProRepository
 import com.dosana.app.data.BackupService
 import com.dosana.app.data.HealthService
 import com.dosana.app.data.ProfileService
@@ -31,7 +30,6 @@ class AppContainer(context: Context) {
     val profiles = ProfileService(db, settings, reminders)
     val health = HealthService(context, db, settings, reminders, clock)
     val backup = BackupService(context, db, settings, reminders)
-    val pro = ProRepository(context, appScope)
 
     /** Día elegido en el historial para abrirlo en "Hoy" (null = hoy). */
     val selectedDay = MutableStateFlow<LocalDate?>(null)

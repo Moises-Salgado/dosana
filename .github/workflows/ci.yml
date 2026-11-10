@@ -31,8 +31,8 @@ jobs:
         run: ./gradlew lintDebug
 
       # Sin keystore.properties el release sale sin firmar: sirve para comprobar que R8 compila.
-      - name: Release (AAB sin firmar)
-        run: ./gradlew bundleRelease
+      - name: Release (APK sin firmar)
+        run: ./gradlew assembleRelease
 
       - name: Resultados de pruebas y lint
         if: always()

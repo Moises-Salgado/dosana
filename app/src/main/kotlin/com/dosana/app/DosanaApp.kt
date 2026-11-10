@@ -16,6 +16,5 @@ class DosanaApp : Application() {
             container.reminders.reconcile()
         }
         container.appScope.launch { container.settings.removeLegacyAssistantData() }
-        container.pro.start()
     }
 }

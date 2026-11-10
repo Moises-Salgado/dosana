@@ -55,7 +55,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dosana.app.R
-import com.dosana.app.billing.ProFeature
 import com.dosana.app.data.db.Profile
 import com.dosana.app.ui.LocalNavActions
 import com.dosana.app.ui.appContainer
@@ -91,7 +90,6 @@ fun ProfileSwitcherButton() {
     val nav = LocalNavActions.current
     val profiles by container.profiles.observeProfiles().collectAsStateWithLifecycle(emptyList())
     val active by container.profiles.observeActive().collectAsStateWithLifecycle(null)
-    val pro by container.pro.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var open by remember { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
@@ -125,9 +123,9 @@ fun ProfileSwitcherButton() {
                     }
                 }
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                SheetAction(Icons.Rounded.PersonAdd, stringResource(R.string.profile_add), showPro = !pro.isPro && profiles.isNotEmpty()) {
+                SheetAction(Icons.Rounded.PersonAdd, stringResource(R.string.profile_add)) {
                     open = false
-                    if (profiles.isNotEmpty() && !container.pro.has(ProFeature.CAREGIVER)) nav.openPro() else adding = true
+                    adding = true
                 }
                 SheetAction(Icons.Rounded.ManageAccounts, stringResource(R.string.profile_manage)) {
                     open = false
@@ -151,7 +149,7 @@ fun ProfileSwitcherButton() {
 }
 
 @Composable
-private fun SheetAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, showPro: Boolean = false, onClick: () -> Unit) {
+private fun SheetAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -159,19 +157,6 @@ private fun SheetAction(icon: androidx.compose.ui.graphics.vector.ImageVector, l
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.width(16.dp))
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        if (showPro) ProBadge()
-    }
-}
-
-@Composable
-fun ProBadge() {
-    Surface(color = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer, shape = CircleShape) {
-        Text(
-            stringResource(R.string.pro_badge),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-        )
     }
 }
 

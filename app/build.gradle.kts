@@ -25,8 +25,6 @@ android {
         targetSdk = 37
         versionCode = 3
         versionName = "2.1.0"
-        // Solo la variante "share" (APK para pasar a otras personas fuera de Google Play) lo activa.
-        buildConfigField("boolean", "UNLOCK_PRO", "false")
     }
 
     signingConfigs {
@@ -46,13 +44,6 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfigs.findByName("upload")?.let { signingConfig = it }
-        }
-        // APK para compartir a mano (sin Google Play no se puede comprar Pro): igual al release,
-        // firmado con la misma llave y con Pro desbloqueado. ./gradlew assembleShare
-        create("share") {
-            initWith(getByName("release"))
-            matchingFallbacks += listOf("release")
-            buildConfigField("boolean", "UNLOCK_PRO", "true")
         }
     }
 
@@ -91,7 +82,6 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.materialkolor)
-    implementation(libs.billing.ktx)
     implementation(libs.glance.appwidget)
     implementation(libs.glance.material3)
     implementation(libs.kotlinx.serialization.json)

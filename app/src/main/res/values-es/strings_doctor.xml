@@ -29,7 +29,6 @@
     <string name="pdf_subtitle">Tratamiento · adherencia · síntomas · mediciones</string>
     <string name="pdf_charts">Gráficos</string>
     <string name="pdf_charts_adherence">Adherencia por periodo</string>
-    <string name="pdf_charts_pro">Agrega gráficos al PDF con Dosana Pro</string>
     <string name="doc_title">FICHA CLÍNICA DE TRATAMIENTO</string>
     <string name="doc_period">Periodo %1$s – %2$s · emitida %3$s</string>
     <string name="doc_patient">Paciente</string>

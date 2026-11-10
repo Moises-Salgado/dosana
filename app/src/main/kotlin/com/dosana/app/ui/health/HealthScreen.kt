@@ -70,7 +70,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dosana.app.R
-import com.dosana.app.billing.ProFeature
 import com.dosana.app.data.db.CheckIn
 import com.dosana.app.data.db.Measurement
 import com.dosana.app.data.db.MeasurementType
@@ -127,12 +126,10 @@ fun HealthScreen() {
     val container = appContainer()
     val vm: HealthViewModel = viewModel { HealthViewModel(container) }
     val state by vm.state.collectAsStateWithLifecycle()
-    val pro by container.pro.state.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(HealthTab.SYMPTOMS) }
     var addingSymptom by rememberSaveable { mutableStateOf(false) }
     var addingMeasurement by rememberSaveable { mutableStateOf(false) }
     var toDelete by remember { mutableStateOf<SideEffect?>(null) }
-    val insights = pro.isPro || container.pro.has(ProFeature.HEALTH_INSIGHTS)
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),
@@ -174,9 +171,9 @@ fun HealthScreen() {
                 )
             }
             when (tab) {
-                HealthTab.SYMPTOMS -> symptoms(state, insights, vm.zone, onDelete = { toDelete = it }, onEnd = vm::endEffect, photo = vm::photoFile)
+                HealthTab.SYMPTOMS -> symptoms(state, vm.zone, onDelete = { toDelete = it }, onEnd = vm::endEffect, photo = vm::photoFile)
                 HealthTab.JOURNAL -> item { Journal(state, onSave = vm::saveCheckIn) }
-                HealthTab.VITALS -> vitals(state, insights, onDelete = vm::deleteMeasurement)
+                HealthTab.VITALS -> vitals(state, onDelete = vm::deleteMeasurement)
             }
         }
     }
@@ -225,15 +222,14 @@ fun HealthScreen() {
 
 private fun LazyListScope.symptoms(
     state: HealthUiState,
-    insights: Boolean,
     zone: ZoneId,
     onDelete: (SideEffect) -> Unit,
     onEnd: (Long) -> Unit,
     photo: (String) -> java.io.File,
 ) {
     item { SeveritySummary(state.last30, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
-    if (state.patterns.isNotEmpty() || (!insights && state.effects.size >= 3)) {
-        item { PatternsCard(state, insights, Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) }
+    if (state.patterns.isNotEmpty()) {
+        item { PatternsCard(state, Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) }
     }
     if (!state.loading && state.groups.isEmpty()) {
         item {
@@ -281,27 +277,21 @@ private fun SeveritySummary(counts: Map<Severity, Int>, modifier: Modifier = Mod
 }
 
 @Composable
-private fun PatternsCard(state: HealthUiState, insights: Boolean, modifier: Modifier = Modifier) {
-    val nav = LocalNavActions.current
+private fun PatternsCard(state: HealthUiState, modifier: Modifier = Modifier) {
     Surface(color = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer, shape = MaterialTheme.shapes.large, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(if (insights) Icons.Rounded.Insights else Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.Insights, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.health_patterns_title), style = MaterialTheme.typography.titleSmall)
             }
-            if (insights) {
-                state.patterns.take(3).forEach { p ->
-                    Text(
-                        "• " + stringResource(R.string.health_pattern_item, p.symptom, p.afterDose, p.occurrences, p.windowHours, p.medicationNames()),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                Text(stringResource(R.string.health_patterns_note), style = MaterialTheme.typography.bodySmall)
-            } else {
-                Text(stringResource(R.string.health_patterns_locked), style = MaterialTheme.typography.bodyMedium)
-                TextButton(onClick = nav.openPro) { Text(stringResource(R.string.health_unlock)) }
+            state.patterns.take(3).forEach { p ->
+                Text(
+                    "• " + stringResource(R.string.health_pattern_item, p.symptom, p.afterDose, p.occurrences, p.windowHours, p.medicationNames()),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
+            Text(stringResource(R.string.health_patterns_note), style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -532,7 +522,7 @@ private fun TrendRow(label: String, trend: Trend?, pain: Boolean) {
 
 // ---------------------------------------------------------------- Mediciones
 
-private fun LazyListScope.vitals(state: HealthUiState, insights: Boolean, onDelete: (Long) -> Unit) {
+private fun LazyListScope.vitals(state: HealthUiState, onDelete: (Long) -> Unit) {
     if (!state.loading && state.measurements.isEmpty()) {
         item {
             EmptyState(icon = Icons.Rounded.MonitorHeart, title = stringResource(R.string.vitals_empty_title), message = stringResource(R.string.vitals_empty_body))
@@ -561,7 +551,7 @@ private fun LazyListScope.vitals(state: HealthUiState, insights: Boolean, onDele
     val byType = state.measurements.groupBy { it.type }
     MeasurementType.entries.filter { it in byType }.forEach { type ->
         item(key = "type_$type") {
-            MeasurementCard(type, byType.getValue(type), state, insights, onDelete, Modifier.padding(horizontal = 16.dp, vertical = 6.dp).animateItem())
+            MeasurementCard(type, byType.getValue(type), state, onDelete, Modifier.padding(horizontal = 16.dp, vertical = 6.dp).animateItem())
         }
     }
     item {
@@ -579,7 +569,6 @@ private fun MeasurementCard(
     type: MeasurementType,
     list: List<Measurement>,
     state: HealthUiState,
-    insights: Boolean,
     onDelete: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -609,35 +598,27 @@ private fun MeasurementCard(
                 }
             }
             if (sorted.size >= 2) {
-                if (insights) {
-                    val recent = sorted.takeLast(30)
-                    val main = ChartSeries(recent.map { Health.toDisplay(type, it.value, state.units).toFloat() }, MaterialTheme.colorScheme.primary)
-                    val second = recent.mapNotNull { it.value2 }.takeIf { it.size == recent.size }?.let { values -> ChartSeries(values.map { it.toFloat() }, MaterialTheme.colorScheme.tertiary) }
-                    val bands =
-                        when (type) {
-                            MeasurementType.BLOOD_PRESSURE -> listOf(60f to 80f, 90f to 120f)
-                            MeasurementType.GLUCOSE -> listOf(Health.toDisplay(type, 70.0, state.units).toFloat() to Health.toDisplay(type, 140.0, state.units).toFloat())
-                            MeasurementType.OXYGEN -> listOf(95f to 100f)
-                            MeasurementType.HEART_RATE -> listOf(60f to 100f)
-                            else -> emptyList()
-                        }
-                    LineChart(
-                        listOfNotNull(main, second),
-                        bands = bands,
-                        tooltip = { i ->
-                            recent.getOrNull(i)?.let { m ->
-                                val at = m.takenAt.atZone(zone)
-                                "${Dates.short(at.toLocalDate())} ${Dates.time(at.toLocalTime())} · ${Health.format(m, state.units)}"
-                            }
-                        },
-                    )
-                } else {
-                    Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable(onClick = nav.openPro).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.vitals_chart_locked), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary)
+                val recent = sorted.takeLast(30)
+                val main = ChartSeries(recent.map { Health.toDisplay(type, it.value, state.units).toFloat() }, MaterialTheme.colorScheme.primary)
+                val second = recent.mapNotNull { it.value2 }.takeIf { it.size == recent.size }?.let { values -> ChartSeries(values.map { it.toFloat() }, MaterialTheme.colorScheme.tertiary) }
+                val bands =
+                    when (type) {
+                        MeasurementType.BLOOD_PRESSURE -> listOf(60f to 80f, 90f to 120f)
+                        MeasurementType.GLUCOSE -> listOf(Health.toDisplay(type, 70.0, state.units).toFloat() to Health.toDisplay(type, 140.0, state.units).toFloat())
+                        MeasurementType.OXYGEN -> listOf(95f to 100f)
+                        MeasurementType.HEART_RATE -> listOf(60f to 100f)
+                        else -> emptyList()
                     }
-                }
+                LineChart(
+                    listOfNotNull(main, second),
+                    bands = bands,
+                    tooltip = { i ->
+                        recent.getOrNull(i)?.let { m ->
+                            val at = m.takenAt.atZone(zone)
+                            "${Dates.short(at.toLocalDate())} ${Dates.time(at.toLocalTime())} · ${Health.format(m, state.units)}"
+                        }
+                    },
+                )
             }
             if (expanded) {
                 sorted.takeLast(10).reversed().forEach { m ->

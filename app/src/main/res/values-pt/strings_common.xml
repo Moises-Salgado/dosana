@@ -35,7 +35,6 @@
     <string name="profiles_delete_body">Todos os remédios, histórico, sintomas e medições serão excluídos. Não é possível desfazer.</string>
     <string name="profiles_active">Ativo</string>
     <string name="profiles_switch">Trocar para este perfil</string>
-    <string name="pro_badge">PRO</string>
     <string name="disclaimer_short">O Dosana registra e calcula; não substitui a orientação do seu médico.</string>
     <string name="date_today">Hoje</string>
 </resources>

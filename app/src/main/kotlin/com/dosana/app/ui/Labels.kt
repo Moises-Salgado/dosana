@@ -33,4 +33,3 @@ fun AppPalette.label(): String =
     )
 
 /** Paletas incluidas sin Pro. */
-val AppPalette.isFree: Boolean get() = this == AppPalette.DOSANA || this == AppPalette.DYNAMIC

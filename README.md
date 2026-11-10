@@ -22,7 +22,7 @@ App Android para gestionar medicamentos, seguir tratamientos y la salud de una o
 
 **Widget:** progreso del día y las próximas tomas con botón para registrarlas.
 
-**Dosana Pro** (compra única por Google Play): perfiles de cuidador, patrones de salud, PDF con gráficos, respaldo cifrado y paletas extra. Lo demás es gratis y sin anuncios.
+**Sin pagos ni tienda:** todo está disponible, sin anuncios ni cuentas. Se reparte como APK (ver *Abrir y ejecutar*).
 
 **Personalización:** 19 íconos de pastillas (o el automático según la presentación) y color por medicamento, modo Sistema / Claro / Oscuro, 8 paletas más Material You, negro puro para OLED, idioma por app, unidades (mg/dL o mmol/L, kg o lb, °C o °F) y 15 monedas.
 
@@ -41,16 +41,16 @@ Desde la terminal (Git Bash):
 export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"
 ./gradlew installDebug          # instala en el dispositivo conectado
 ./gradlew testDebugUnitTest     # pruebas unitarias
-./gradlew bundleRelease         # AAB para Google Play (firmado si existe keystore.properties)
+./gradlew assembleRelease       # APK firmado para usar y compartir
 ```
 
 Las salidas de build van a `%LOCALAPPDATA%\dosana-build` (clave `dosana.buildRoot` en `local.properties`) para que OneDrive no las sincronice.
 
-**Firma para Google Play:** la llave de subida vive fuera del repositorio, en `%USERPROFILE%\.dosana\` (`dosana-upload.jks` + `keystore.properties`). Guarda una copia segura: sin ella no se pueden publicar actualizaciones (Google puede restablecerla, pero toma días). La guía de publicación está en [docs/play-store/release-checklist.md](docs/play-store/release-checklist.md).
+**Compartir la app:** el APK firmado queda en `%LOCALAPPDATA%\dosana-build\app\outputs\apk\release\app-release.apk`. Se envía por WhatsApp, Drive o cable; al abrirlo, Android pide permitir "instalar apps desconocidas" y Play Protect puede advertir que es una app desconocida ("Más detalles" → "Instalar de todas formas"). Las versiones nuevas se instalan encima sin perder datos solo si llevan un `versionCode` mayor y la misma llave, que vive fuera del repositorio en `%USERPROFILE%\.dosana\` (`dosana-upload.jks` + `keystore.properties`): guarda una copia segura, porque sin ella habría que desinstalar para actualizar.
 
 ## Privacidad
 
-Los datos de salud viven solo en el teléfono (Room/SQLite y DataStore). Dosana no tiene servidores, cuentas, anuncios ni analítica, y su código nunca usa la red: la información sale únicamente cuando compartes el reporte o exportas un respaldo. Los permisos INTERNET y ACCESS_NETWORK_STATE los agrega la biblioteca de facturación de Google Play para procesar la compra de Pro. Política completa en [docs/play-store/privacy-policy.md](docs/play-store/privacy-policy.md). La app registra y calcula; no reemplaza la indicación médica.
+Los datos de salud viven solo en el teléfono (Room/SQLite y DataStore). Dosana no tiene servidores, cuentas, anuncios, analítica ni compras, y no pide permiso de internet: la información sale únicamente cuando compartes el reporte o exportas un respaldo. El texto de privacidad está en la app (Ajustes → Privacidad). La app registra y calcula; no reemplaza la indicación médica.
 
 ## Arquitectura
 
@@ -61,14 +61,13 @@ app/src/main/kotlin/com/dosana/app/
   data/db/       Room: Profile, Medication, DoseLog, SideEffect, CheckIn, Measurement
   data/          TreatmentService, ProfileService, HealthService, BackupService/Codec, SampleData
   data/prefs/    DataStore: perfil activo, recordatorios, tema, unidades, moneda
-  billing/       ProRepository (Google Play Billing, producto dosana_pro)
   notifications/ ReminderScheduler (AlarmManager), Notifier, receptores
   widget/        widget Glance
   ui/            Compose + Material 3: today, history, pills, medication, health, doctor, settings,
-                 reminders (guía de batería), profiles, pro, onboarding
+                 reminders (guía de batería), profiles, onboarding
 ```
 
-- **Stack:** Kotlin 2.4 · AGP 9.3 · Gradle 9.8 · Compose + Material 3 · Navigation con rutas tipadas · Room + KSP · DataStore · MaterialKolor · Glance · Play Billing 8 · kotlinx-serialization.
+- **Stack:** Kotlin 2.4 · AGP 9.3 · Gradle 9.8 · Compose + Material 3 · Navigation con rutas tipadas · Room + KSP · DataStore · MaterialKolor · Glance · kotlinx-serialization.
 - **Base de datos:** versión 4. 1→2 borra la tabla del antiguo chat con IA; 2→3 agrega el ícono; 3→4 agrega perfiles, horarios flexibles, síntomas 2.0, diario y mediciones. Todas conservan los datos.
 - **Textos:** `res/values*/strings_<pantalla>.xml` (inglés por defecto, `-es`, `-pt`); los del dominio y el reporte, en `domain/Labels.kt` y `Report.kt`.
 - **Release:** R8 + reducción de recursos (APK de ~3,7 MB). CI en `.github/workflows/ci.yml`.

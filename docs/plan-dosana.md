@@ -1,10 +1,11 @@
-# Plan: FarmaTrack → Dosana (versión para Google Play)
+# Plan: FarmaTrack → Dosana
 
 Documento de trabajo recuperable. Se actualiza al cerrar cada bloque.
 Origen: crítica completa del 2026-11-09; el usuario pidió implementarla entera y renombrar la app.
 
 ## Decisiones
 
+- **Sin Google Play ni pagos (2026-11-10):** el usuario decidió no publicar en la tienda (pedía cuenta de organización) y dejar la app para él y para quienes les pase el APK. Se quitaron Dosana Pro, Google Play Billing y los trámites de la tienda (`docs/play-store/`, recuperable en el historial de git); todo queda disponible y la app ya no pide permiso de internet.
 - **Nombre:** Dosana ("dosis" + "sana"). Sin apps ni marcas encontradas con ese nombre; "Curalia" se descartó por parecido con *Curalie* (app de salud alemana). Antes de publicar conviene buscarlo en Google Play y en el registro de marcas (INAPI / WIPO Global Brand Database).
 - **Paquete:** `com.dosana.app` (el teléfono del usuario recibe sus datos copiados desde `com.farmatrack.app` por adb).
 - **Base de datos:** una sola migración 3→4 con todos los cambios de esquema. `profileId` sin clave foránea (índice): el perfil 1 se crea en el post-migrate.

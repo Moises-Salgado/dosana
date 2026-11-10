@@ -13,8 +13,6 @@
     <string name="health_patterns_title">Patrones detectados</string>
     <string name="health_pattern_item">%1$s apareció %2$d de %3$d veces dentro de %4$d h tras %5$s</string>
     <string name="health_patterns_note">Un patrón no prueba la causa. Coméntalo con tu médico; no suspendas un medicamento por tu cuenta.</string>
-    <string name="health_patterns_locked">Dosana Pro detecta síntomas que se repiten tras un medicamento.</string>
-    <string name="health_unlock">Ver Pro</string>
     <string name="health_ongoing">En curso</string>
     <string name="health_lasted">Duró %1$s</string>
     <string name="health_it_ended">Ya pasó</string>
@@ -69,7 +67,6 @@
         <item quantity="other">%1$d registros</item>
         <item quantity="many">%1$d registros</item>
     </plurals>
-    <string name="vitals_chart_locked">Gráficos y tendencias con Dosana Pro</string>
     <string name="vitals_reference">Rangos de referencia generales para adultos. Tu médico define tus metas personales.</string>
     <string name="vitals_critical_title">Este valor requiere atención</string>
     <string name="vitals_critical_body">Si te sientes mal o el valor se repite, contacta a tu médico o a emergencias.</string>

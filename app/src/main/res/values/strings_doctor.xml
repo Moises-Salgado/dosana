@@ -29,7 +29,6 @@
     <string name="pdf_subtitle">Treatment · adherence · symptoms · measurements</string>
     <string name="pdf_charts">Charts</string>
     <string name="pdf_charts_adherence">Adherence by period</string>
-    <string name="pdf_charts_pro">Add charts to the PDF with Dosana Pro</string>
     <string name="doc_title">TREATMENT SUMMARY</string>
     <string name="doc_period">Period %1$s – %2$s · issued %3$s</string>
     <string name="doc_patient">Patient</string>
