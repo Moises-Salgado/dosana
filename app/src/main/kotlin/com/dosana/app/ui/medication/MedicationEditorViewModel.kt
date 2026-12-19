@@ -9,6 +9,7 @@ import com.dosana.app.AppContainer
 import com.dosana.app.data.db.Days
 import com.dosana.app.data.db.MedForm
 import com.dosana.app.data.db.Medication
+import com.dosana.app.data.db.TreatmentPlan
 import com.dosana.app.data.db.PillIcon
 import com.dosana.app.data.db.ScheduleType
 import com.dosana.app.data.db.TaperStep
@@ -81,6 +82,10 @@ class MedicationEditorViewModel(
     var showErrors by mutableStateOf(false)
         private set
 
+    /** Tratamiento al que pertenece: entonces su horario se edita allá, no aquí. */
+    var plan by mutableStateOf<TreatmentPlan?>(null)
+        private set
+
     val money: StateFlow<MoneyFormat> =
         container.settings.settings.map { MoneyFormat(it.currency) }
             .stateIn(viewModelScope, SharingStarted.Eagerly, MoneyFormat(MoneyFormat.defaultCurrencyCode()))
@@ -91,6 +96,7 @@ class MedicationEditorViewModel(
                 val med = container.treatment.medication(medicationId)
                 val currency = container.settings.current().currency
                 if (med != null) form = med.toForm(MoneyFormat(currency))
+                plan = med?.planId?.let { container.treatment.plan(it) }
                 loaded = true
             }
         }

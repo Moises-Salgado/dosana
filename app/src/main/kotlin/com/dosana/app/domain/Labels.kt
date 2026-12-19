@@ -105,7 +105,7 @@ fun PillIcon.label(lang: Lang = Lang.current()): String =
 
 fun ScheduleType.label(lang: Lang = Lang.current()): String =
     when (this) {
-        ScheduleType.DAILY -> tr(lang, "Días de la semana", "Days of the week", "Dias da semana")
+        ScheduleType.DAILY -> tr(lang, "Todos los días", "Every day", "Todos os dias")
         ScheduleType.EVERY_N_DAYS -> tr(lang, "Cada ciertos días", "Every few days", "A cada alguns dias")
         ScheduleType.CYCLE -> tr(lang, "Ciclo con descanso", "Cycle with break", "Ciclo com pausa")
         ScheduleType.AS_NEEDED -> tr(lang, "Según necesidad (SOS)", "As needed (PRN)", "Se necessário (SOS)")

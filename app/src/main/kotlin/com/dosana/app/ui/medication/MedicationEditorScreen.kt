@@ -131,6 +131,7 @@ fun MedicationEditorScreen(
     medicationId: Long,
     onClose: () -> Unit,
     planId: Long = 0L,
+    onOpenPlan: (planId: Long, medicationId: Long) -> Unit = { _, _ -> },
 ) {
     val container = appContainer()
     val vm: MedicationEditorViewModel = viewModel(key = "editor_${medicationId}_$planId") { MedicationEditorViewModel(container, medicationId, planId) }
@@ -246,27 +247,37 @@ fun MedicationEditorScreen(
             FormSection(stringResource(R.string.editor_form)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     MedForm.entries.forEach { option ->
-                        FilterChip(selected = f.form == option, onClick = { vm.update { it.copy(form = option) } }, label = { Text(option.label()) })
+                        FilterChip(
+                            selected = f.form == option,
+                            onClick = { vm.update { it.copy(form = option) } },
+                            label = { Text(option.label(), maxLines = 1) },
+                            leadingIcon = { PillBadge(colorIndex = f.colorIndex, form = option, size = 22.dp) },
+                        )
                     }
                 }
             }
 
-            FormSection(stringResource(R.string.editor_dose)) {
-                Stepper(
-                    text = Quantities.withUnit(f.dose, f.form),
-                    onMinus = { vm.update { it.copy(dose = (it.dose - it.doseStep).coerceAtLeast(0.25)) } },
-                    onPlus = { vm.update { it.copy(dose = it.dose + it.doseStep) } },
-                )
-                if (f.form == MedForm.TABLET) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(0.25, 0.5, 1.0, 2.0).forEach { value ->
-                            FilterChip(selected = f.dose == value, onClick = { vm.update { it.copy(dose = value) } }, label = { Text(Quantities.format(value)) })
+            val linkedPlan = vm.plan
+            if (linkedPlan != null) {
+                PlanLinkedCard(linkedPlan.name, onOpen = { onOpenPlan(linkedPlan.id, medicationId) })
+            } else {
+                FormSection(stringResource(R.string.editor_dose)) {
+                    Stepper(
+                        text = Quantities.withUnit(f.dose, f.form),
+                        onMinus = { vm.update { it.copy(dose = (it.dose - it.doseStep).coerceAtLeast(0.25)) } },
+                        onPlus = { vm.update { it.copy(dose = it.dose + it.doseStep) } },
+                    )
+                    if (f.form == MedForm.TABLET) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(0.25, 0.5, 1.0, 2.0).forEach { value ->
+                                FilterChip(selected = f.dose == value, onClick = { vm.update { it.copy(dose = value) } }, label = { Text(Quantities.format(value)) })
+                            }
                         }
                     }
                 }
-            }
 
-            ScheduleSection(vm, errors, onEditTime = { timeDialog = it })
+                ScheduleSection(vm, errors, onEditTime = { timeDialog = it })
+            }
 
 
             val presets = stringArrayResource(R.array.instruction_presets)
@@ -342,7 +353,7 @@ fun MedicationEditorScreen(
             AdvancedToggle(expanded = advanced || f.dateError, onToggle = { advanced = !advanced })
             AnimatedVisibility(visible = advanced || f.dateError) {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            FormSection(stringResource(R.string.editor_duration), hint = if (f.dateError) stringResource(R.string.editor_date_error) else null) {
+            if (vm.plan == null) FormSection(stringResource(R.string.editor_duration), hint = if (f.dateError) stringResource(R.string.editor_date_error) else null) {
                 OutlinedButton(onClick = { dateDialog = "start" }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Rounded.Event, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
@@ -360,7 +371,7 @@ fun MedicationEditorScreen(
                 }
             }
 
-            AnimatedVisibility(visible = !f.isAsNeeded) {
+            AnimatedVisibility(visible = !f.isAsNeeded && vm.plan == null) {
                 TaperSection(vm, onAdd = { dateDialog = "taper" })
             }
 
@@ -501,6 +512,12 @@ private fun ScheduleSection(vm: MedicationEditorViewModel, errors: Boolean, onEd
                     }
                 }
                 else -> {
+                    Text(stringResource(R.string.editor_quick_frequency), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        listOf(1 to R.string.wiz_times_1, 2 to R.string.wiz_times_2, 3 to R.string.wiz_times_3, 4 to R.string.wiz_times_4).forEach { (n, label) ->
+                            FilterChip(selected = f.times.size == n, onClick = { vm.applyFrequency(n) }, label = { Text(stringResource(label), maxLines = 1) })
+                        }
+                    }
                     Text(stringResource(R.string.editor_times), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         f.times.forEachIndexed { index, time ->
@@ -529,18 +546,12 @@ private fun ScheduleSection(vm: MedicationEditorViewModel, errors: Boolean, onEd
                             leadingIcon = { Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
                         )
                     }
-                    Text(stringResource(R.string.editor_quick_frequency), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(1 to R.string.editor_freq_1, 2 to R.string.editor_freq_2, 3 to R.string.editor_freq_3, 4 to R.string.editor_freq_4).forEach { (n, label) ->
-                            FilterChip(selected = f.times.size == n, onClick = { vm.applyFrequency(n) }, label = { Text(stringResource(label)) })
-                        }
-                    }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
                     when (f.scheduleType) {
                         ScheduleType.DAILY -> {
-                            SwitchRow(stringResource(R.string.editor_all_days), checked = f.daysMask == Days.ALL) { all ->
+                            SwitchRow(stringResource(R.string.editor_some_days), checked = f.daysMask != Days.ALL) { some ->
                                 vm.update {
-                                    it.copy(daysMask = if (all) Days.ALL else Days.bit(DayOfWeek.MONDAY) or Days.bit(DayOfWeek.WEDNESDAY) or Days.bit(DayOfWeek.FRIDAY))
+                                    it.copy(daysMask = if (!some) Days.ALL else Days.bit(DayOfWeek.MONDAY) or Days.bit(DayOfWeek.WEDNESDAY) or Days.bit(DayOfWeek.FRIDAY))
                                 }
                             }
                             AnimatedVisibility(visible = f.daysMask != Days.ALL) {
@@ -816,4 +827,16 @@ private fun DateDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     ) { DatePicker(state = state) }
+}
+
+/** Remedio de un tratamiento: cantidad, horarios y término se cambian solo en el tratamiento. */
+@Composable
+private fun PlanLinkedCard(planName: String, onOpen: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer, shape = MaterialTheme.shapes.large) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.editor_plan_title, planName), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.editor_plan_body), style = MaterialTheme.typography.bodyMedium)
+            Button(onClick = onOpen, modifier = Modifier.fillMaxWidth()) { FitText(stringResource(R.string.editor_plan_open)) }
+        }
+    }
 }

@@ -14,16 +14,11 @@
     <string name="editor_less">Menos</string>
     <string name="editor_more">Mais</string>
     <string name="editor_schedule_type">Frequência</string>
-    <string name="editor_times">Horários</string>
+    <string name="editor_times">Em que horário?</string>
     <string name="editor_add_time">Adicionar horário</string>
     <string name="editor_remove">Remover</string>
-    <string name="editor_quick_frequency">Frequência rápida</string>
-    <string name="editor_freq_1">1 vez ao dia</string>
-    <string name="editor_freq_2">A cada 12 h</string>
-    <string name="editor_freq_3">A cada 8 h</string>
-    <string name="editor_freq_4">A cada 6 h</string>
+    <string name="editor_quick_frequency">Quantas vezes por dia?</string>
     <string name="editor_times_error">Adicione pelo menos um horário ou escolha Se necessário.</string>
-    <string name="editor_all_days">Todos os dias</string>
     <string name="editor_days_error">Escolha pelo menos um dia.</string>
     <string name="editor_every_n">A cada %1$d dias</string>
     <string name="editor_every_n_hint">Contando a partir da data de início (%1$s).</string>
@@ -76,4 +71,8 @@
     <string name="editor_more_options">Mais opções</string>
     <string name="editor_fewer_options">Menos opções</string>
     <string name="editor_more_options_hint">Duração, dose escalonada, ícone, cor e notas</string>
+    <string name="editor_some_days">Só alguns dias da semana</string>
+    <string name="editor_plan_title">Parte do tratamento “%1$s”</string>
+    <string name="editor_plan_body">A quantidade, os horários e o término são alterados no tratamento, para que haja uma só versão e um só aviso por dose.</string>
+    <string name="editor_plan_open">Alterar horário no tratamento</string>
 </resources>

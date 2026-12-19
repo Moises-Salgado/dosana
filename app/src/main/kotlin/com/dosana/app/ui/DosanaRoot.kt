@@ -271,7 +271,19 @@ private fun DosanaNavHost(nav: NavHostController, modifier: Modifier) {
             popExitTransition = { slideOut },
         ) { entry ->
             val route = entry.toRoute<MedicationEditorRoute>()
-            MedicationEditorScreen(medicationId = route.id, planId = route.planId, onClose = { nav.popBackStack() })
+            MedicationEditorScreen(
+                medicationId = route.id,
+                planId = route.planId,
+                onClose = { nav.popBackStack() },
+                onOpenPlan = { planId, medId ->
+                    // Si se llegó desde el asistente, volver a él; si no, abrirlo en ese remedio.
+                    if (nav.previousBackStackEntry?.destination?.hasRoute(PlanWizardRoute::class) == true) {
+                        nav.popBackStack()
+                    } else {
+                        nav.navigate(PlanWizardRoute(planId = planId, medId = medId)) { popUpTo<MedicationEditorRoute> { inclusive = true } }
+                    }
+                },
+            )
         }
         composable<SettingsRoute>(enterTransition = { slideIn }, popExitTransition = { slideOut }) { SettingsScreen(onBack = { nav.popBackStack() }) }
         composable<HistoryRoute>(enterTransition = { slideIn }, popExitTransition = { slideOut }) { HistoryScreen(onBack = { nav.popBackStack() }) }

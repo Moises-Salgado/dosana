@@ -14,16 +14,11 @@
     <string name="editor_less">Less</string>
     <string name="editor_more">More</string>
     <string name="editor_schedule_type">How often</string>
-    <string name="editor_times">Times</string>
+    <string name="editor_times">At what time?</string>
     <string name="editor_add_time">Add time</string>
     <string name="editor_remove">Remove</string>
-    <string name="editor_quick_frequency">Quick frequency</string>
-    <string name="editor_freq_1">Once a day</string>
-    <string name="editor_freq_2">Every 12 h</string>
-    <string name="editor_freq_3">Every 8 h</string>
-    <string name="editor_freq_4">Every 6 h</string>
+    <string name="editor_quick_frequency">How many times a day?</string>
     <string name="editor_times_error">Add at least one time or choose As needed.</string>
-    <string name="editor_all_days">Every day</string>
     <string name="editor_days_error">Choose at least one day.</string>
     <string name="editor_every_n">Every %1$d days</string>
     <string name="editor_every_n_hint">Counting from the start date (%1$s).</string>
@@ -76,4 +71,8 @@
     <string name="editor_more_options">More options</string>
     <string name="editor_fewer_options">Fewer options</string>
     <string name="editor_more_options_hint">Duration, changing dose, icon, color and notes</string>
+    <string name="editor_some_days">Only some days of the week</string>
+    <string name="editor_plan_title">Part of the treatment “%1$s”</string>
+    <string name="editor_plan_body">Amount, times and end date are changed in the treatment, so there is only one version and one reminder per dose.</string>
+    <string name="editor_plan_open">Change schedule in the treatment</string>
 </resources>
