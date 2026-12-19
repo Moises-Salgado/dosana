@@ -5,6 +5,7 @@ import com.dosana.app.data.db.AppDatabase
 import com.dosana.app.data.db.DoseLog
 import com.dosana.app.data.db.DoseStatus
 import com.dosana.app.data.db.Medication
+import com.dosana.app.data.db.TreatmentPlan
 import com.dosana.app.domain.DoseKey
 import com.dosana.app.domain.Schedule
 import com.dosana.app.domain.StockCalculator
@@ -29,6 +30,7 @@ class TreatmentService(
 ) {
     private val medications = db.medicationDao()
     private val logs = db.doseLogDao()
+    private val plans = db.planDao()
 
     fun observeMedications(profileId: Long): Flow<List<Medication>> = medications.observeForProfile(profileId)
 
@@ -37,6 +39,36 @@ class TreatmentService(
     fun observeLogs(from: LocalDate, to: LocalDate): Flow<List<DoseLog>> = logs.observeRange(from, to)
 
     suspend fun medication(id: Long): Medication? = medications.getById(id)
+
+    fun observePlans(profileId: Long): Flow<List<TreatmentPlan>> = plans.observeForProfile(profileId)
+
+    suspend fun plan(id: Long): TreatmentPlan? = plans.getById(id)
+
+    /**
+     * Guarda el tratamiento y deja en él exactamente los medicamentos [medicationIds].
+     * No cambia horarios ni stock, así que no hace falta reprogramar alarmas.
+     */
+    suspend fun savePlan(plan: TreatmentPlan, medicationIds: Set<Long>): Long =
+        db.withTransaction {
+            val clean = plan.copy(name = plan.name.trim(), doctorName = plan.doctorName.trim(), notes = plan.notes.trim())
+            val id =
+                if (clean.id == 0L) {
+                    plans.insert(clean)
+                } else {
+                    plans.update(clean)
+                    clean.id
+                }
+            medications.detachFromPlan(id)
+            if (medicationIds.isNotEmpty()) medications.attachToPlan(id, medicationIds.toList())
+            id
+        }
+
+    /** Borra el tratamiento; sus medicamentos quedan sueltos con sus recordatorios intactos. */
+    suspend fun deletePlan(id: Long) =
+        db.withTransaction {
+            medications.detachFromPlan(id)
+            plans.delete(id)
+        }
 
     suspend fun saveMedication(medication: Medication): Long {
         val id =

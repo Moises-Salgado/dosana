@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plans_title">Treatments</string>
+    <string name="plans_subtitle">Your prescriptions and how long is left</string>
+    <string name="plans_add">New treatment</string>
+    <string name="plans_empty_title">No treatments yet</string>
+    <string name="plans_empty_body">Group the medicines from one prescription to see which day you are on, how the dose steps down and when each one ends. Reminders keep working as usual.</string>
+    <string name="plans_day_of">Day %1$d of %2$d</string>
+    <string name="plans_day">Day %1$d</string>
+    <string name="plans_ends">ends %1$s</string>
+    <string name="plans_permanent">ongoing use</string>
+    <string name="plans_finished_on">Ended %1$s</string>
+    <string name="plans_starts_on">Starts %1$s</string>
+    <string name="plans_since">since %1$s</string>
+    <string name="plans_done">Finished</string>
+    <string name="plans_no_meds">No medicines yet.</string>
+    <string name="plans_med_permanent">Ongoing use, no end date</string>
+    <string name="plans_med_finished">Finished</string>
+    <string name="plans_med_paused">Paused</string>
+    <string name="plans_med_dose_now">today %1$s</string>
+    <string name="plans_med_next_step">from %1$s, %2$s</string>
+    <string name="plans_edit">Edit</string>
+    <string name="plans_add_med">Add medicine</string>
+    <string name="plans_sheet_new">New treatment</string>
+    <string name="plans_sheet_edit">Edit treatment</string>
+    <string name="plans_field_name">Name (e.g. Rhinitis)</string>
+    <string name="plans_field_doctor">Doctor or clinic (optional)</string>
+    <string name="plans_field_start">Prescription date: %1$s</string>
+    <string name="plans_field_notes">Notes (optional)</string>
+    <string name="plans_meds_title">Medicines in this treatment</string>
+    <string name="plans_meds_hint">Tick the ones you already added. For a new one, save and tap “Add medicine”.</string>
+    <string name="plans_in_other">Now in “%1$s”</string>
+    <string name="plans_delete_title">Delete this treatment?</string>
+    <string name="plans_delete_body">Its medicines and reminders stay; they just stop being grouped.</string>
+    <string name="plans_finished_section">Finished</string>
+    <string name="plans_name_required">Enter a name</string>
+    <plurals name="plans_med_left">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
+    <plurals name="plans_med_starts_in">
+        <item quantity="one">Starts in %1$d day</item>
+        <item quantity="other">Starts in %1$d days</item>
+    </plurals>
+</resources>

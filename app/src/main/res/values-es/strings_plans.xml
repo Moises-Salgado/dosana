@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plans_title">Tratamientos</string>
+    <string name="plans_subtitle">Tus recetas y cuánto falta para terminar</string>
+    <string name="plans_add">Nuevo tratamiento</string>
+    <string name="plans_empty_title">Sin tratamientos aún</string>
+    <string name="plans_empty_body">Agrupa los remedios de una receta para ver en qué día vas, cómo baja la dosis y cuándo termina cada uno. Los recordatorios siguen funcionando igual.</string>
+    <string name="plans_day_of">Día %1$d de %2$d</string>
+    <string name="plans_day">Día %1$d</string>
+    <string name="plans_ends">termina el %1$s</string>
+    <string name="plans_permanent">uso permanente</string>
+    <string name="plans_finished_on">Terminó el %1$s</string>
+    <string name="plans_starts_on">Empieza el %1$s</string>
+    <string name="plans_since">desde el %1$s</string>
+    <string name="plans_done">Terminado</string>
+    <string name="plans_no_meds">Todavía no tiene medicamentos.</string>
+    <string name="plans_med_permanent">Uso permanente, sin fecha de término</string>
+    <string name="plans_med_finished">Terminado</string>
+    <string name="plans_med_paused">Suspendido</string>
+    <string name="plans_med_dose_now">hoy %1$s</string>
+    <string name="plans_med_next_step">desde el %1$s, %2$s</string>
+    <string name="plans_edit">Editar</string>
+    <string name="plans_add_med">Agregar medicamento</string>
+    <string name="plans_sheet_new">Nuevo tratamiento</string>
+    <string name="plans_sheet_edit">Editar tratamiento</string>
+    <string name="plans_field_name">Nombre (p. ej. Rinitis)</string>
+    <string name="plans_field_doctor">Médico o centro (opcional)</string>
+    <string name="plans_field_start">Fecha de la receta: %1$s</string>
+    <string name="plans_field_notes">Notas (opcional)</string>
+    <string name="plans_meds_title">Medicamentos de este tratamiento</string>
+    <string name="plans_meds_hint">Marca los que ya registraste. Para uno nuevo, guarda y toca «Agregar medicamento».</string>
+    <string name="plans_in_other">Ahora en «%1$s»</string>
+    <string name="plans_delete_title">¿Eliminar este tratamiento?</string>
+    <string name="plans_delete_body">Sus medicamentos y recordatorios se mantienen; solo dejan de estar agrupados.</string>
+    <string name="plans_finished_section">Terminados</string>
+    <string name="plans_name_required">Escribe un nombre</string>
+    <plurals name="plans_med_left">
+        <item quantity="one">Queda %1$d día</item>
+        <item quantity="other">Quedan %1$d días</item>
+        <item quantity="many">Quedan %1$d días</item>
+    </plurals>
+    <plurals name="plans_med_starts_in">
+        <item quantity="one">Empieza en %1$d día</item>
+        <item quantity="other">Empieza en %1$d días</item>
+        <item quantity="many">Empieza en %1$d días</item>
+    </plurals>
+</resources>

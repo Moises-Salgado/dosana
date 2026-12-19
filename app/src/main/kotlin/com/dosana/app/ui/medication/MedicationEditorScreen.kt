@@ -130,9 +130,10 @@ import java.time.ZoneOffset
 fun MedicationEditorScreen(
     medicationId: Long,
     onClose: () -> Unit,
+    planId: Long = 0L,
 ) {
     val container = appContainer()
-    val vm: MedicationEditorViewModel = viewModel(key = "editor_$medicationId") { MedicationEditorViewModel(container, medicationId) }
+    val vm: MedicationEditorViewModel = viewModel(key = "editor_${medicationId}_$planId") { MedicationEditorViewModel(container, medicationId, planId) }
     val f = vm.form
     val money by vm.money.collectAsStateWithLifecycle()
     val errors = vm.showErrors

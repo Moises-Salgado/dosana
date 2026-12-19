@@ -11,14 +11,16 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [Medication::class, DoseLog::class, SideEffect::class, Profile::class, CheckIn::class, Measurement::class],
-    version = 4,
+    entities = [Medication::class, DoseLog::class, SideEffect::class, Profile::class, CheckIn::class, Measurement::class, TreatmentPlan::class],
+    version = 5,
     exportSchema = true,
     autoMigrations = [
         // 2→3: columna `icon` en medications.
         AutoMigration(from = 2, to = 3),
         // 3→4: horarios flexibles, perfiles, síntomas 2.0, diario y mediciones.
         AutoMigration(from = 3, to = 4, spec = AppDatabase.Migration3To4::class),
+        // 4→5: tratamientos (recetas) y columna `planId` en medications.
+        AutoMigration(from = 4, to = 5),
     ],
 )
 @TypeConverters(Converters::class)
@@ -34,6 +36,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun checkInDao(): CheckInDao
 
     abstract fun measurementDao(): MeasurementDao
+
+    abstract fun planDao(): TreatmentPlanDao
 
     /** Los datos existentes pasan al perfil 1, que se crea aquí. */
     class Migration3To4 : AutoMigrationSpec {

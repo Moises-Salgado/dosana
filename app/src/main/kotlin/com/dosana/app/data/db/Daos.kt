@@ -79,6 +79,12 @@ interface MedicationDao {
     @Query("DELETE FROM medications WHERE profileId = :profileId")
     suspend fun deleteForProfile(profileId: Long)
 
+    @Query("UPDATE medications SET planId = NULL WHERE planId = :planId")
+    suspend fun detachFromPlan(planId: Long)
+
+    @Query("UPDATE medications SET planId = :planId WHERE id IN (:ids)")
+    suspend fun attachToPlan(planId: Long, ids: List<Long>)
+
     @Query("DELETE FROM medications")
     suspend fun deleteAll()
 }
@@ -198,5 +204,35 @@ interface MeasurementDao {
     suspend fun deleteForProfile(profileId: Long)
 
     @Query("DELETE FROM measurements")
+    suspend fun deleteAll()
+}
+
+@Dao
+interface TreatmentPlanDao {
+    @Query("SELECT * FROM treatment_plans WHERE profileId = :profileId ORDER BY startDate DESC, id DESC")
+    fun observeForProfile(profileId: Long): Flow<List<TreatmentPlan>>
+
+    @Query("SELECT * FROM treatment_plans")
+    suspend fun getAll(): List<TreatmentPlan>
+
+    @Query("SELECT * FROM treatment_plans WHERE id = :id")
+    suspend fun getById(id: Long): TreatmentPlan?
+
+    @Insert
+    suspend fun insert(plan: TreatmentPlan): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(plans: List<TreatmentPlan>)
+
+    @Update
+    suspend fun update(plan: TreatmentPlan)
+
+    @Query("DELETE FROM treatment_plans WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("DELETE FROM treatment_plans WHERE profileId = :profileId")
+    suspend fun deleteForProfile(profileId: Long)
+
+    @Query("DELETE FROM treatment_plans")
     suspend fun deleteAll()
 }

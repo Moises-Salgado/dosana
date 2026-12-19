@@ -146,6 +146,24 @@ data class Medication(
     @ColumnInfo(defaultValue = "") val taperSteps: List<TaperStep> = emptyList(),
     /** Solo SOS: máximo de tomas por día (null = sin límite). */
     val maxDailyDoses: Int? = null,
+    /** Tratamiento (receta) al que pertenece; null si va suelto. */
+    val planId: Long? = null,
+)
+
+/**
+ * Tratamiento: agrupa los medicamentos de una misma receta o indicación médica
+ * (p. ej. "Rinitis, dic 2026") para seguir su avance y cuándo termina cada uno.
+ */
+@Entity(tableName = "treatment_plans", indices = [Index(value = ["profileId"])])
+data class TreatmentPlan(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val profileId: Long,
+    val name: String,
+    /** Médico o centro que lo indicó. */
+    val doctorName: String = "",
+    val startDate: LocalDate,
+    val notes: String = "",
+    val createdAt: Instant = Instant.now(),
 )
 
 @Entity(

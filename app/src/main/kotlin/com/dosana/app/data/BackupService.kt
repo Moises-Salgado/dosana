@@ -18,6 +18,7 @@ import com.dosana.app.data.db.Profile
 import com.dosana.app.data.db.ScheduleType
 import com.dosana.app.data.db.Severity
 import com.dosana.app.data.db.SideEffect
+import com.dosana.app.data.db.TreatmentPlan
 import com.dosana.app.data.prefs.SettingsRepository
 import com.dosana.app.notifications.ReminderScheduler
 import kotlinx.coroutines.Dispatchers
@@ -70,6 +71,7 @@ class BackupService(
             effects = db.sideEffectDao().getAll(),
             checkIns = db.checkInDao().getAll(),
             measurements = db.measurementDao().getAll(),
+            plans = db.planDao().getAll(),
             activeProfileId = settings.current().activeProfileId,
         )
 
@@ -77,11 +79,13 @@ class BackupService(
         val data = BackupMapper.fromBackup(backup)
         db.withTransaction {
             db.measurementDao().deleteAll()
+            db.planDao().deleteAll()
             db.checkInDao().deleteAll()
             db.sideEffectDao().deleteAll()
             db.medicationDao().deleteAll() // borra en cascada los registros de tomas
             db.profileDao().deleteAll()
             db.profileDao().insertAll(data.profiles)
+            db.planDao().insertAll(data.plans)
             db.medicationDao().insertAll(data.medications)
             db.doseLogDao().insertAll(data.logs)
             db.sideEffectDao().insertAll(data.effects)
@@ -108,6 +112,7 @@ data class BackupFile(
     val effects: List<EffectDto> = emptyList(),
     val checkIns: List<CheckInDto> = emptyList(),
     val measurements: List<MeasurementDto> = emptyList(),
+    val plans: List<PlanDto> = emptyList(),
 )
 
 @Serializable
@@ -153,6 +158,18 @@ data class MedicationDto(
     val timeDoses: String = "",
     val taperSteps: String = "",
     val maxDailyDoses: Int? = null,
+    val planId: Long? = null,
+)
+
+@Serializable
+data class PlanDto(
+    val id: Long,
+    val profileId: Long = 1,
+    val name: String,
+    val doctorName: String = "",
+    val startDate: Long,
+    val notes: String = "",
+    val createdAt: Long = 0,
 )
 
 @Serializable
@@ -211,6 +228,7 @@ data class RestoredData(
     val effects: List<SideEffect>,
     val checkIns: List<CheckIn>,
     val measurements: List<Measurement>,
+    val plans: List<TreatmentPlan> = emptyList(),
 )
 
 object BackupMapper {
@@ -228,6 +246,7 @@ object BackupMapper {
         measurements: List<Measurement>,
         activeProfileId: Long,
         exportedAt: Long = System.currentTimeMillis(),
+        plans: List<TreatmentPlan> = emptyList(),
     ) = BackupFile(
         exportedAt = exportedAt,
         activeProfileId = activeProfileId,
@@ -248,7 +267,7 @@ object BackupMapper {
                     colorIndex = it.colorIndex, icon = it.icon.name, notes = it.notes, active = it.active,
                     createdAt = it.createdAt.toEpochMilli(), scheduleType = it.scheduleType.name, intervalDays = it.intervalDays,
                     cycleOnDays = it.cycleOnDays, cycleOffDays = it.cycleOffDays, timeDoses = converters.timeDosesToString(it.timeDoses),
-                    taperSteps = converters.taperToString(it.taperSteps), maxDailyDoses = it.maxDailyDoses,
+                    taperSteps = converters.taperToString(it.taperSteps), maxDailyDoses = it.maxDailyDoses, planId = it.planId,
                 )
             },
         logs = logs.map { DoseLogDto(it.medicationId, it.date.toEpochDay(), it.minuteOfDay, it.status.name, it.actionAt.toEpochMilli(), it.amount) },
@@ -261,6 +280,7 @@ object BackupMapper {
             },
         checkIns = checkIns.map { CheckInDto(it.profileId, it.date.toEpochDay(), it.mood, it.energy, it.sleep, it.pain, it.note) },
         measurements = measurements.map { MeasurementDto(it.profileId, it.type.name, it.value, it.value2, it.context.name, it.takenAt.toEpochMilli(), it.note) },
+        plans = plans.map { PlanDto(it.id, it.profileId, it.name, it.doctorName, it.startDate.toEpochDay(), it.notes, it.createdAt.toEpochMilli()) },
     )
 
     fun fromBackup(b: BackupFile): RestoredData {
@@ -273,6 +293,14 @@ object BackupMapper {
             }.ifEmpty { listOf(Profile(id = 1)) }
         val profileIds = profiles.map { it.id }.toSet()
         val fallbackProfile = profiles.first().id
+        val plans =
+            b.plans.filter { it.profileId in profileIds }.map {
+                TreatmentPlan(
+                    id = it.id, profileId = it.profileId, name = it.name, doctorName = it.doctorName,
+                    startDate = LocalDate.ofEpochDay(it.startDate), notes = it.notes, createdAt = Instant.ofEpochMilli(it.createdAt),
+                )
+            }
+        val planIds = plans.map { it.id }.toSet()
         val medications =
             b.medications.map {
                 Medication(
@@ -285,10 +313,12 @@ object BackupMapper {
                     scheduleType = enumOr(it.scheduleType, ScheduleType.DAILY), intervalDays = it.intervalDays,
                     cycleOnDays = it.cycleOnDays, cycleOffDays = it.cycleOffDays, timeDoses = converters.stringToTimeDoses(it.timeDoses),
                     taperSteps = converters.stringToTaper(it.taperSteps), maxDailyDoses = it.maxDailyDoses,
+                    planId = it.planId?.takeIf { id -> id in planIds },
                 )
             }
         val medIds = medications.map { it.id }.toSet()
         return RestoredData(
+            plans = plans,
             profiles = profiles,
             medications = medications,
             logs =

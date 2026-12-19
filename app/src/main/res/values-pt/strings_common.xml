@@ -2,6 +2,7 @@
 <resources>
     <string name="nav_today">Hoje</string>
     <string name="nav_pills">Remédios</string>
+    <string name="nav_plans">Tratamentos</string>
     <string name="nav_health">Saúde</string>
     <string name="nav_doctor">Médico</string>
     <string name="action_cancel">Cancelar</string>

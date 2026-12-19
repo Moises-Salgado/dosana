@@ -51,6 +51,7 @@ class ProfileService(
             db.sideEffectDao().deleteForProfile(id)
             db.checkInDao().deleteForProfile(id)
             db.measurementDao().deleteForProfile(id)
+            db.planDao().deleteForProfile(id)
             profiles.delete(id)
         }
         if (settings.current().activeProfileId == id) {

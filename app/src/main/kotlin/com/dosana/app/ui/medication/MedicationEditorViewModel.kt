@@ -71,6 +71,8 @@ data class MedicationForm(
 class MedicationEditorViewModel(
     private val container: AppContainer,
     val medicationId: Long,
+    /** Tratamiento al que se suma un medicamento nuevo (0 = ninguno). */
+    private val planId: Long = 0L,
 ) : ViewModel() {
     var form by mutableStateOf(MedicationForm(colorIndex = (0..7).random()))
         private set
@@ -151,7 +153,10 @@ class MedicationEditorViewModel(
             val currency = container.settings.current().currency
             val profile = container.settings.current().activeProfileId
             val existing = if (medicationId != 0L) container.treatment.medication(medicationId) else null
-            container.treatment.saveMedication(form.toMedication(medicationId, existing?.profileId ?: profile, MoneyFormat(currency)))
+            val plan = if (existing != null) existing.planId else planId.takeIf { it != 0L }
+            container.treatment.saveMedication(
+                form.toMedication(medicationId, existing?.profileId ?: profile, MoneyFormat(currency)).copy(planId = plan),
+            )
             onSaved()
         }
     }

@@ -32,6 +32,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.MedicalServices
@@ -75,6 +77,7 @@ import com.dosana.app.ui.health.HealthScreen
 import com.dosana.app.ui.history.HistoryScreen
 import com.dosana.app.ui.medication.MedicationEditorScreen
 import com.dosana.app.ui.pills.PillsScreen
+import com.dosana.app.ui.plans.PlansScreen
 import com.dosana.app.ui.profiles.ProfilesScreen
 import com.dosana.app.ui.reminders.RemindersGuideScreen
 import com.dosana.app.ui.settings.SettingsScreen
@@ -84,6 +87,8 @@ import kotlinx.serialization.Serializable
 @Serializable object TodayRoute
 
 @Serializable object PillsRoute
+
+@Serializable object PlansRoute
 
 @Serializable object HealthRoute
 
@@ -97,7 +102,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable object ProfilesRoute
 
-@Serializable data class MedicationEditorRoute(val id: Long = 0L)
+/** [planId] deja el medicamento nuevo dentro de ese tratamiento. */
+@Serializable data class MedicationEditorRoute(val id: Long = 0L, val planId: Long = 0L)
 
 private data class Tab(
     val route: Any,
@@ -110,6 +116,7 @@ private val tabs =
     listOf(
         Tab(TodayRoute, R.string.nav_today, Icons.Rounded.Today, Icons.Outlined.Today),
         Tab(PillsRoute, R.string.nav_pills, Icons.Rounded.Inventory2, Icons.Outlined.Inventory2),
+        Tab(PlansRoute, R.string.nav_plans, Icons.AutoMirrored.Rounded.ReceiptLong, Icons.AutoMirrored.Outlined.ReceiptLong),
         Tab(HealthRoute, R.string.nav_health, Icons.Rounded.Favorite, Icons.Outlined.Favorite),
         Tab(DoctorRoute, R.string.nav_doctor, Icons.Rounded.MedicalServices, Icons.Outlined.MedicalServices),
     )
@@ -233,6 +240,12 @@ private fun DosanaNavHost(nav: NavHostController, modifier: Modifier) {
                 onEditMedication = { nav.navigate(MedicationEditorRoute(it)) },
             )
         }
+        composable<PlansRoute> {
+            PlansScreen(
+                onAddMedication = { planId -> nav.navigate(MedicationEditorRoute(planId = planId)) },
+                onEditMedication = { nav.navigate(MedicationEditorRoute(it)) },
+            )
+        }
         composable<HealthRoute> { HealthScreen() }
         composable<DoctorRoute> { DoctorScreen(onOpenSettings = { nav.navigate(SettingsRoute) }) }
         composable<MedicationEditorRoute>(
@@ -241,7 +254,8 @@ private fun DosanaNavHost(nav: NavHostController, modifier: Modifier) {
             popEnterTransition = { EnterTransition.None },
             popExitTransition = { slideOut },
         ) { entry ->
-            MedicationEditorScreen(medicationId = entry.toRoute<MedicationEditorRoute>().id, onClose = { nav.popBackStack() })
+            val route = entry.toRoute<MedicationEditorRoute>()
+            MedicationEditorScreen(medicationId = route.id, planId = route.planId, onClose = { nav.popBackStack() })
         }
         composable<SettingsRoute>(enterTransition = { slideIn }, popExitTransition = { slideOut }) { SettingsScreen(onBack = { nav.popBackStack() }) }
         composable<HistoryRoute>(enterTransition = { slideIn }, popExitTransition = { slideOut }) { HistoryScreen(onBack = { nav.popBackStack() }) }
