@@ -77,6 +77,7 @@ import com.dosana.app.ui.health.HealthScreen
 import com.dosana.app.ui.history.HistoryScreen
 import com.dosana.app.ui.medication.MedicationEditorScreen
 import com.dosana.app.ui.pills.PillsScreen
+import com.dosana.app.ui.plans.PlanWizardScreen
 import com.dosana.app.ui.plans.PlansScreen
 import com.dosana.app.ui.profiles.ProfilesScreen
 import com.dosana.app.ui.reminders.RemindersGuideScreen
@@ -89,6 +90,9 @@ import kotlinx.serialization.Serializable
 @Serializable object PillsRoute
 
 @Serializable object PlansRoute
+
+/** Asistente de tratamiento: [planId] 0 = nuevo; [newMed] abre el formulario de un remedio nuevo; [medId] abre ese remedio. */
+@Serializable data class PlanWizardRoute(val planId: Long = 0L, val newMed: Boolean = false, val medId: Long = 0L)
 
 @Serializable object HealthRoute
 
@@ -242,8 +246,20 @@ private fun DosanaNavHost(nav: NavHostController, modifier: Modifier) {
         }
         composable<PlansRoute> {
             PlansScreen(
-                onAddMedication = { planId -> nav.navigate(MedicationEditorRoute(planId = planId)) },
-                onEditMedication = { nav.navigate(MedicationEditorRoute(it)) },
+                onNewPlan = { nav.navigate(PlanWizardRoute()) },
+                onEditPlan = { nav.navigate(PlanWizardRoute(planId = it)) },
+                onAddMedication = { nav.navigate(PlanWizardRoute(planId = it, newMed = true)) },
+                onOpenMedication = { planId, medId -> nav.navigate(PlanWizardRoute(planId = planId, medId = medId)) },
+            )
+        }
+        composable<PlanWizardRoute>(enterTransition = { slideIn }, popExitTransition = { slideOut }) { entry ->
+            val route = entry.toRoute<PlanWizardRoute>()
+            PlanWizardScreen(
+                planId = route.planId,
+                openNewMed = route.newMed,
+                openMedId = route.medId,
+                onClose = { nav.popBackStack() },
+                onMoreOptions = { nav.navigate(MedicationEditorRoute(it)) },
             )
         }
         composable<HealthRoute> { HealthScreen() }
